@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FPD DLL Tester — API 명세서</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Pretendard:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1117;
+  --bg-card: #161b27;
+  --bg-card2: #1c2333;
+  --bg-hover: #1e2636;
+  --border: #2a3347;
+  --border-bright: #3a4a68;
+  --text: #e2e8f0;
+  --text-muted: #7a8ba8;
+  --text-dim: #4a5a78;
+  --accent: #3b82f6;
+  --accent-glow: rgba(59,130,246,0.15);
+  --accent-dim: #1d4ed8;
+  --green: #22c55e;
+  --green-bg: rgba(34,197,94,0.08);
+  --red: #ef4444;
+  --red-bg: rgba(239,68,68,0.08);
+  --yellow: #f59e0b;
+  --yellow-bg: rgba(245,158,11,0.08);
+  --purple: #a855f7;
+  --purple-bg: rgba(168,85,247,0.08);
+  --cyan: #06b6d4;
+  --cyan-bg: rgba(6,182,212,0.08);
+  --orange: #f97316;
+  --orange-bg: rgba(249,115,22,0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Pretendard', -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* Layout */
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: var(--bg-card);
+  border-right: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-header {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.sidebar-logo-icon {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--accent), #7c3aed);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+}
+
+.sidebar-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+
+.sidebar-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-family: 'JetBrains Mono', monospace;
+  display: inline-block;
+}
+
+.sidebar-nav { padding: 12px 0; flex: 1; }
+
+.nav-group { margin-bottom: 4px; }
+
+.nav-group-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  padding: 8px 20px 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 20px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 13px;
+  transition: all 0.15s;
+  border-left: 2px solid transparent;
+  cursor: pointer;
+}
+
+.nav-item:hover {
+  color: var(--text);
+  background: var(--bg-hover);
+  border-left-color: var(--border-bright);
+}
+
+.nav-item.active {
+  color: var(--accent);
+  background: var(--accent-glow);
+  border-left-color: var(--accent);
+}
+
+.nav-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.3px;
+}
+
+.badge-get { background: var(--green-bg); color: var(--green); }
+.badge-post { background: var(--yellow-bg); color: var(--yellow); }
+.badge-cb { background: var(--purple-bg); color: var(--purple); }
+
+/* Main */
+.main {
+  flex: 1;
+  padding: 0 48px 80px;
+  max-width: 900px;
+}
+
+/* Header */
+.page-header {
+  padding: 40px 0 32px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 40px;
+}
+
+.page-header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #e2e8f0 30%, #7a9fcc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+
+.page-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.meta-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.meta-chip code {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--cyan);
+  font-size: 12px;
+}
+
+.version-tag {
+  background: var(--accent-glow);
+  border: 1px solid var(--accent-dim);
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Section */
+.section {
+  margin-bottom: 48px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-icon {
+  font-size: 18px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+
+.section-count {
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Endpoint Card */
+.endpoint {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.endpoint:hover { border-color: var(--border-bright); }
+
+.endpoint-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s;
+}
+
+.endpoint-header:hover { background: var(--bg-hover); }
+
+.method-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 5px;
+  min-width: 52px;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+
+.method-get { background: var(--green-bg); color: var(--green); border: 1px solid rgba(34,197,94,0.2); }
+.method-post { background: var(--yellow-bg); color: var(--yellow); border: 1px solid rgba(245,158,11,0.2); }
+.method-cb { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(168,85,247,0.2); }
+
+.endpoint-path {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13.5px;
+  color: var(--text);
+  font-weight: 500;
+  flex: 1;
+}
+
+.endpoint-summary {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  max-width: 280px;
+  text-align: right;
+}
+
+.endpoint-arrow {
+  color: var(--text-dim);
+  font-size: 12px;
+  transition: transform 0.2s;
+}
+
+.endpoint.open .endpoint-arrow { transform: rotate(90deg); }
+
+.endpoint-body {
+  display: none;
+  border-top: 1px solid var(--border);
+}
+
+.endpoint.open .endpoint-body { display: block; }
+
+.endpoint-section {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.endpoint-section:last-child { border-bottom: none; }
+
+.endpoint-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+}
+
+.endpoint-desc {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+/* Notices */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--yellow-bg);
+  border: 1px solid rgba(245,158,11,0.2);
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  color: var(--yellow);
+  margin-top: 10px;
+  line-height: 1.5;
+}
+
+.notice-info {
+  background: var(--cyan-bg);
+  border-color: rgba(6,182,212,0.2);
+  color: var(--cyan);
+}
+
+/* Table */
+.param-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.param-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 8px 12px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.param-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.param-table tr:last-child td { border-bottom: none; }
+.param-table tr:hover td { background: var(--bg-hover); }
+
+.param-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  color: var(--cyan);
+  font-weight: 500;
+}
+
+.param-type {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--purple);
+  background: var(--purple-bg);
+  border: 1px solid rgba(168,85,247,0.15);
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+
+.param-target {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+.target-both { background: var(--accent-glow); color: var(--accent); border: 1px solid rgba(59,130,246,0.2); }
+.target-innocare { background: var(--green-bg); color: var(--green); border: 1px solid rgba(34,197,94,0.2); }
+.target-lgdxd { background: var(--orange-bg); color: var(--orange); border: 1px solid rgba(249,115,22,0.2); }
+
+.required-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  background: var(--red-bg);
+  color: var(--red);
+  border: 1px solid rgba(239,68,68,0.2);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-weight: 600;
+}
+
+.param-desc { color: var(--text-muted); font-size: 13px; }
+
+/* Code Block */
+.code-tabs {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.code-tab-header {
+  display: flex;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.code-tab-btn {
+  padding: 8px 16px;
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-muted);
+  cursor: pointer;
+  border: none;
+  background: none;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+}
+
+.code-tab-btn:hover { color: var(--text); }
+.code-tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+.code-tab-content { display: none; }
+.code-tab-content.active { display: block; }
+
+pre {
+  padding: 16px 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--text-muted);
+  overflow-x: auto;
+  background: var(--bg);
+  margin: 0;
+}
+
+.json-key { color: #79b8ff; }
+.json-str { color: #85e89d; }
+.json-num { color: #f97316; }
+.json-bool { color: var(--purple); }
+
+/* Response Envelope */
+.envelope-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Flow */
+.flow-steps {
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.flow-step {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  position: relative;
+}
+
+.flow-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 30px;
+  bottom: -1px;
+  width: 1px;
+  background: var(--border);
+}
+
+.flow-num {
+  width: 28px; height: 28px;
+  min-width: 28px;
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-muted);
+  position: relative;
+  z-index: 1;
+}
+
+.flow-num.active {
+  background: var(--accent-glow);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.flow-content {
+  padding: 4px 0 20px;
+  flex: 1;
+}
+
+.flow-method {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  margin-right: 8px;
+}
+
+.flow-path {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.flow-note {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 3px;
+}
+
+.flow-state {
+  display: inline-block;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--green-bg);
+  color: var(--green);
+  border: 1px solid rgba(34,197,94,0.2);
+  border-radius: 3px;
+  padding: 1px 6px;
+  margin-top: 3px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-bright); }
+
+/* Animations */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.section { animation: fadeIn 0.3s ease both; }
+.section:nth-child(1) { animation-delay: 0.05s; }
+.section:nth-child(2) { animation-delay: 0.1s; }
+.section:nth-child(3) { animation-delay: 0.15s; }
+.section:nth-child(4) { animation-delay: 0.2s; }
+
+/* Responsive */
+@media (max-width: 800px) {
+  .sidebar { display: none; }
+  .main { padding: 0 20px 60px; }
+  .endpoint-summary { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">⚡</div>
+      <div class="sidebar-title">FPD DLL Tester</div>
+    </div>
+    <div class="sidebar-sub">http://localhost:8888</div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-group">
+      <div class="nav-group-label">개요</div>
+      <a class="nav-item active" href="#common"><span>공통 응답 구조</span></a>
+      <a class="nav-item" href="#flow"><span>정상 촬영 플로우</span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">장비 관리</div>
+      <a class="nav-item" href="#device-get"><span class="nav-badge badge-get">GET</span>/api/fpd/device</a>
+      <a class="nav-item" href="#device-switch"><span class="nav-badge badge-post">POST</span>/api/fpd/switch</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">촬영 상태</div>
+      <a class="nav-item" href="#ready-shot"><span class="nav-badge badge-get">GET</span>/ready/shot</a>
+      <a class="nav-item" href="#ready-image"><span class="nav-badge badge-get">GET</span>/ready/image</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">DLL 함수</div>
+      <a class="nav-item" href="#initialize"><span class="nav-badge badge-post">POST</span>/api/fpd/initialize</a>
+      <a class="nav-item" href="#connect"><span class="nav-badge badge-post">POST</span>/api/fpd/connect</a>
+      <a class="nav-item" href="#ready"><span class="nav-badge badge-post">POST</span>/api/fpd/ready</a>
+      <a class="nav-item" href="#cancel"><span class="nav-badge badge-post">POST</span>/api/fpd/cancel</a>
+      <a class="nav-item" href="#image"><span class="nav-badge badge-get">GET</span>/api/fpd/image</a>
+      <a class="nav-item" href="#status"><span class="nav-badge badge-get">GET</span>/api/fpd/status</a>
+      <a class="nav-item" href="#terminate"><span class="nav-badge badge-post">POST</span>/api/fpd/terminate</a>
+      <a class="nav-item" href="#help"><span class="nav-badge badge-get">GET</span>/api/fpd/help</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">콜백 수신</div>
+      <a class="nav-item" href="#cb-ready"><span class="nav-badge badge-cb">CB</span>/callback/fpd/ready</a>
+      <a class="nav-item" href="#cb-prepare"><span class="nav-badge badge-cb">CB</span>/callback/image/prepare</a>
+      <a class="nav-item" href="#cb-complete"><span class="nav-badge badge-cb">CB</span>/callback/image/complete</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<main class="main">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="page-header-top">
+      <div>
+        <div class="page-title">FPD DLL Tester API</div>
+        <div class="page-meta">
+          <div class="meta-chip">Base URL: <code>http://localhost:8888</code></div>
+          <div class="meta-chip">Content-Type: <code>application/json</code></div>
+          <div class="version-tag">v1.0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Common Response -->
+  <div class="section" id="common">
+    <div class="section-header">
+      <span class="section-icon">📦</span>
+      <span class="section-title">공통 응답 구조</span>
+    </div>
+    <div class="envelope-box">
+      <pre><span class="json-key">{
+  "success"</span>: <span class="json-bool">true</span>,
+  <span class="json-key">"code"</span>: <span class="json-num">0</span>,
+  <span class="json-key">"msg"</span>: <span class="json-str">"성공"</span>,
+  <span class="json-key">"errors"</span>: [],
+  <span class="json-key">"data"</span>: { }
+}</pre>
+    </div>
+    <div style="margin-top:16px;">
+      <table class="param-table">
+        <thead><tr><th>필드</th><th>타입</th><th>설명</th></tr></thead>
+        <tbody>
+          <tr><td class="param-name">success</td><td><span class="param-type">boolean</span></td><td class="param-desc">요청 성공 여부</td></tr>
+          <tr><td class="param-name">code</td><td><span class="param-type">integer</span></td><td class="param-desc"><code style="font-family:JetBrains Mono,monospace;color:var(--green)">0</code> 정상 / 그 외 비정상</td></tr>
+          <tr><td class="param-name">msg</td><td><span class="param-type">string</span></td><td class="param-desc">응답 메시지</td></tr>
+          <tr><td class="param-name">errors</td><td><span class="param-type">array</span></td><td class="param-desc">유효성 오류 목록</td></tr>
+          <tr><td class="param-name">data</td><td><span class="param-type">object</span></td><td class="param-desc">응답 데이터 (SingleResult 한정)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Device Section -->
+  <div class="section" id="device">
+    <div class="section-header">
+      <span class="section-icon">🖥️</span>
+      <span class="section-title">장비 관리</span>
+      <span class="section-count">2 endpoints</span>
+    </div>
+
+    <!-- GET /api/fpd/device -->
+    <div class="endpoint" id="device-get">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/api/fpd/device</span>
+        <span class="endpoint-summary">현재 활성 장비 조회</span>
+        <span class="endpoint-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Description</div>
+          <div class="endpoint-desc">현재 활성화된 장비 타입을 조회합니다.</div>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Response — data</div>
+          <table class="param-table">
+            <thead><tr><th>필드</th><th>타입</th><th>설명</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">type</td><td><span class="param-type">string</span></td><td class="param-desc"><code style="font-family:JetBrains Mono,monospace;color:var(--green)">INNOCARE</code> | <code style="font-family:JetBrains Mono,monospace;color:var(--orange)">LGDXD</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Response Example</div>
+          <div class="code-tabs">
+            <div class="code-tab-header">
+              <button class="code-tab-btn active">200 OK</button>
+            </div>
+            <div class="code-tab-content active">
+              <pre><span class="json-key">{
+  "success"</span>: <span class="json-bool">true</span>, <span class="json-key">"code"</span>: <span class="json-num">0</span>, <span class="json-key">"msg"</span>: <span class="json-str">"성공"</span>, <span class="json-key">"errors"</span>: [],
+  <span class="json-key">"data"</span>: { <span class="json-key">"type"</span>: <span class="json-str">"INNOCARE"</span> }
+}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POST /api/fpd/switch -->
+    <div class="endpoint" id="device-switch">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-post">POST</span>
+        <span class="endpoint-path">/api/fpd/switch</span>
+        <span class="endpoint-summary">활성 장비 전환</span>
+        <span class="endpoint-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Description</div>
+          <div class="endpoint-desc">활성 장비를 전환합니다. 현재 장비가 초기화된 상태라면 Terminate를 먼저 호출한 후 전환됩니다.</div>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Request Body</div>
+          <table class="param-table">
+            <thead><tr><th>필드</th><th>타입</th><th>필수</th><th>설명</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="param-name">type</td>
+                <td><span class="param-type">string</span></td>
+                <td><span class="required-badge">Required</span></td>
+                <td class="param-desc"><code style="font-family:JetBrains Mono,monospace;color:var(--green)">INNOCARE</code> | <code style="font-family:JetBrains Mono,monospace;color:var(--orange)">LGDXD</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Response</div>
+          <div class="endpoint-desc">data 없음 (CommonResult)</div>
+          <div class="code-tabs" style="margin-top:10px;">
+            <div class="code-tab-header">
+              <button class="code-tab-btn active">200 OK</button>
+            </div>
+            <div class="code-tab-content active">
+              <pre><span class="json-key">{ "success"</span>: <span class="json-bool">true</span>, <span class="json-key">"code"</span>: <span class="json-num">0</span>, <span class="json-key">"msg"</span>: <span class="json-str">"LGDXD 장비로 전환되었습니다."</span>, <span class="json-key">"errors"</span>: [] }</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 촬영 상태 Section -->
+  <div class="section" id="status-section">
+    <div class="section-header">
+      <span class="section-icon">📡</span>
+      <span class="section-title">촬영 상태 조회</span>
+      <span class="section-count">2 endpoints</span>
+    </div>
+
+    <!-- GET /api/fpd/ready/shot -->
+    <div class="endpoint" id="ready-shot">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/api/fpd/ready/shot</span>
+        <span class="endpoint-summary">X-Ray 촬영 가능 여부</span>
+        <span class="endpoint-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Description</div>
+          <div class="endpoint-desc">X-Ray 촬영 가능 여부를 반환합니다. Ready 콜백 수신 시 <code style="font-family:JetBrains Mono,monospace;color:var(--green)">true</code>, 그 외 모든 경우 <code style="font-family:JetBrains Mono,monospace;color:var(--red)">false</code>.</div>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Response — data</div>
+          <table class="param-table">
+            <thead><tr><th>필드</th><th>타입</th><th>설명</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">xrayReady</td><td><span class="param-type">boolean</span></td><td class="param-desc">촬영 가능 여부</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- GET /api/fpd/ready/image -->
+    <div class="endpoint" id="ready-image">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/api/fpd/ready/image</span>
+        <span class="endpoint-summary">이미지 다운로드 가능 여부</span>
+        <span class="endpoint-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Description</div>
+          <div class="endpoint-desc">이미지 다운로드 가능 여부를 반환합니다. ImageComplete 콜백 수신 시 <code style="font-family:JetBrains Mono,monospace;color:var(--green)">true</code>.</div>
+          <div class="notice">⚠️ 이 API를 호출하면 내부적으로 <code style="font-family:JetBrains Mono,monospace;">xrayReady</code>, <code style="font-family:JetBrains Mono,monospace;">imageReady</code> 플래그가 모두 초기화됩니다.</div>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Response — data</div>
+          <table class="param-table">
+            <thead><tr><th>필드</th><th>타입</th><th>설명</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">imageReady</td><td><span class="param-type">boolean</span></td><td class="param-desc">이미지 다운로드 가능 여부</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DLL Functions Section -->
+  <div class="section" id="dll">
+    <div class="section-header">
+      <span class="section-icon">⚙️</span>
+      <span class="section-title">DLL Export 함수 API</span>
+      <span class="section-count">8 endpoints</span>
+    </div>
+
+    <!-- POST /api/fpd/initialize -->
+    <div class="endpoint" id="initialize">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-post">POST</span>
+        <span class="endpoint-path">/api/fpd/initialize</span>
+        <span class="endpoint-summary">DLL 모듈 초기화</span>
+        <span class="endpoint-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Description</div>
+          <div class="endpoint-desc">DLL 모듈을 초기화합니다. 성공 시 initialized 상태가 등록됩니다.</div>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Request Body</div>
+          <table class="param-table">
+            <thead><tr><th>필드</th><th>타입</th><th>대상</th><th>설명</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">discover</td><td><span class="param-type">integer</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">장비 자동 탐색 여부 (<code style="font-family:JetBrains Mono,monospace;color:var(--num)">1</code>: 탐색)</td></tr>
+              <tr><td class="param-name">mask</td><td><span class="param-type">string</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">브로드캐스트 마스크 (예: <code style="font-family:JetBrains Mono,monospace;color:var(--cyan)">192.168.0.255</code>)</td></tr>
+              <tr><td class="param-name">replyTime</td><td><span class="param-type">integer</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">탐색 응답 대기 시간 (ms)</td></tr>
+              <tr><td class="param-name">restApiUrl</td><td><span class="param-type">string</span></td><td><span class="param-target target-both">Both</span></td><td class="param-desc">DLL 콜백을 수신할 서버 URL</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Request Example</div>
+          <div class="code-tabs">
+            <div class="code-tab-header">
+              <button class="code-tab-btn active" onclick="switchTab(this, 'init-ic')">InnoCare</button>
+              <button class="code-tab-btn" onclick="switchTab(this, 'init-lg')">LGDXD</button>
+            </div>
+            <div class="code-tab-content active" id="init-ic">
+              <pre><span class="json-key">{
+  "discover"</span>: <span class="json-num">1</span>,
+  <span class="json-key">"mask"</span>: <span class="json-str">"192.168.0.255"</span>,
+  <span class="json-key">"replyTime"</span>: <span class="json-num">3000</span>,
+  <span class="json-key">"restApiUrl"</span>: <span class="json-str">"http://localhost:8888"</span>
+}</pre>
+            </div>
+            <div class="code-tab-content" id="init-lg">
+              <pre><span class="json-key">{
+  "restApiUrl"</span>: <span class="json-str">"http://localhost:8888"</span>
+}</pre>
+            </div>
+          </div>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Response — data</div>
+          <table class="param-table">
+            <thead><tr><th>필드</th><th>타입</th><th>대상</th><th>설명</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">result</td><td><span class="param-type">integer</span></td><td><span class="param-target target-both">Both</span></td><td class="param-desc"><code style="font-family:JetBrains Mono,monospace;color:var(--green)">0</code> 성공</td></tr>
+              <tr><td class="param-name">message</td><td><span class="param-type">string</span></td><td><span class="param-target target-both">Both</span></td><td class="param-desc">결과 메시지</td></tr>
+              <tr><td class="param-name">devices</td><td><span class="param-type">array</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">탐색된 장비 목록</td></tr>
+              <tr><td class="param-name">devices[].deviceId</td><td><span class="param-type">integer</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">장비 ID</td></tr>
+              <tr><td class="param-name">devices[].serial</td><td><span class="param-type">string</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">장비 시리얼 번호</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- POST /api/fpd/connect -->
+    <div class="endpoint" id="connect">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-post">POST</span>
+        <span class="endpoint-path">/api/fpd/connect</span>
+        <span class="endpoint-summary">장치 접속</span>
+        <span class="endpoint-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Description</div>
+          <div class="endpoint-desc">장치에 접속합니다.</div>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Request Body</div>
+          <table class="param-table">
+            <thead><tr><th>필드</th><th>타입</th><th>대상</th><th>설명</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">deviceId</td><td><span class="param-type">string</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">장비 시리얼 번호</td></tr>
+              <tr><td class="param-name">addr</td><td><span class="param-type">string</span></td><td><span class="param-target target-lgdxd">LGDXD</span></td><td class="param-desc">장비 IP 주소</td></tr>
+              <tr><td class="param-name">timeoutMs</td><td><span class="param-type">integer</span></td><td><span class="param-target target-lgdxd">LGDXD</span></td><td class="param-desc">접속 타임아웃 (ms)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Request Example</div>
+          <div class="code-tabs">
+            <div class="code-tab-header">
+              <button class="code-tab-btn active" onclick="switchTab(this, 'con-ic')">InnoCare</button>
+              <button class="code-tab-btn" onclick="switchTab(this, 'con-lg')">LGDXD</button>
+            </div>
+            <div class="code-tab-content active" id="con-ic">
+              <pre><span class="json-key">{ "deviceId"</span>: <span class="json-str">"SN12345678"</span> }</pre>
+            </div>
+            <div class="code-tab-content" id="con-lg">
+              <pre><span class="json-key">{ "addr"</span>: <span class="json-str">"192.168.0.100"</span>, <span class="json-key">"timeoutMs"</span>: <span class="json-num">5000</span> }</pre>
+            </div>
+          </div>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Response — data</div>
+          <table class="param-table">
+            <thead><tr><th>필드</th><th>타입</th><th>대상</th><th>설명</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">result</td><td><span class="param-type">integer</span></td><td><span class="param-target target-both">Both</span></td><td class="param-desc"><code style="font-family:JetBrains Mono,monospace;color:var(--green)">0</code> 성공</td></tr>
+              <tr><td class="param-name">message</td><td><span class="param-type">string</span></td><td><span class="param-target target-both">Both</span></td><td class="param-desc">결과 메시지</td></tr>
+              <tr><td class="param-name">deviceId</td><td><span class="param-type">string</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">접속된 장비 ID</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- POST /api/fpd/ready -->
+    <div class="endpoint" id="ready">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-post">POST</span>
+        <span class="endpoint-path">/api/fpd/ready</span>
+        <span class="endpoint-summary">X-Ray 촬영 대기 요청</span>
+        <span class="endpoint-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Description</div>
+          <div class="endpoint-desc">X-Ray 촬영 대기를 요청합니다.</div>
+          <div class="notice">⚠️ 이 API 호출 시 이전에 촬영했던 이미지가 장치에서 삭제됩니다. Ready 상태였다면 DLL 내부에서 취소 후 재요청합니다.</div>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Request Body</div>
+          <table class="param-table">
+            <thead><tr><th>필드</th><th>타입</th><th>대상</th><th>설명</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">deviceId</td><td><span class="param-type">string</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">장비 시리얼 번호</td></tr>
+              <tr><td class="param-name">xrayWinMs</td><td><span class="param-type">integer</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">X-Ray 촬영 허용 시간 (ms)</td></tr>
+              <tr><td class="param-name">offsetWinMs</td><td><span class="param-type">integer</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">오프셋 촬영 허용 시간 (ms)</td></tr>
+              <tr><td class="param-name">sleepTimeMs</td><td><span class="param-type">integer</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">슬립 시간 (ms)</td></tr>
+              <tr><td class="param-name">timeoutMs</td><td><span class="param-type">integer</span></td><td><span class="param-target target-lgdxd">LGDXD</span></td><td class="param-desc">대기 타임아웃 (ms)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Request Example</div>
+          <div class="code-tabs">
+            <div class="code-tab-header">
+              <button class="code-tab-btn active" onclick="switchTab(this, 'rdy-ic')">InnoCare</button>
+              <button class="code-tab-btn" onclick="switchTab(this, 'rdy-lg')">LGDXD</button>
+            </div>
+            <div class="code-tab-content active" id="rdy-ic">
+              <pre><span class="json-key">{
+  "deviceId"</span>: <span class="json-str">"SN12345678"</span>,
+  <span class="json-key">"xrayWinMs"</span>: <span class="json-num">10000</span>,
+  <span class="json-key">"offsetWinMs"</span>: <span class="json-num">500</span>,
+  <span class="json-key">"sleepTimeMs"</span>: <span class="json-num">100</span>
+}</pre>
+            </div>
+            <div class="code-tab-content" id="rdy-lg">
+              <pre><span class="json-key">{ "timeoutMs"</span>: <span class="json-num">10000</span> }</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POST /api/fpd/cancel -->
+    <div class="endpoint" id="cancel">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-post">POST</span>
+        <span class="endpoint-path">/api/fpd/cancel</span>
+        <span class="endpoint-summary">촬영 대기 취소</span>
+        <span class="endpoint-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Description</div>
+          <div class="endpoint-desc">X-Ray 촬영 대기를 취소합니다.</div>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Request Example</div>
+          <div class="code-tabs">
+            <div class="code-tab-header">
+              <button class="code-tab-btn active" onclick="switchTab(this, 'can-ic')">InnoCare</button>
+              <button class="code-tab-btn" onclick="switchTab(this, 'can-lg')">LGDXD</button>
+            </div>
+            <div class="code-tab-content active" id="can-ic">
+              <pre><span class="json-key">{ "deviceId"</span>: <span class="json-str">"SN12345678"</span> }</pre>
+            </div>
+            <div class="code-tab-content" id="can-lg">
+              <pre>{}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GET /api/fpd/image -->
+    <div class="endpoint" id="image">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/api/fpd/image</span>
+        <span class="endpoint-summary">이미지 다운로드</span>
+        <span class="endpoint-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Description</div>
+          <div class="endpoint-desc">촬영된 이미지를 장치로부터 다운로드하여 로컬에 저장합니다.</div>
+          <div class="notice">⚠️ <code style="font-family:JetBrains Mono,monospace">GET /api/fpd/ready/image</code>가 <code style="font-family:JetBrains Mono,monospace;color:var(--green)">true</code>를 반환한 후 호출해야 안전합니다.</div>
+          <div class="notice notice-info" style="margin-top:6px;">ℹ️ 이미지를 다운로드해도 장치 버퍼는 초기화되지 않습니다 (imageReady 플래그 유지).</div>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Request Body</div>
+          <table class="param-table">
+            <thead><tr><th>필드</th><th>타입</th><th>대상</th><th>설명</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">deviceId</td><td><span class="param-type">string</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">장비 시리얼 번호</td></tr>
+              <tr><td class="param-name">InxImgType</td><td><span class="param-type">integer</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">이미지 타입 (<code style="font-family:JetBrains Mono,monospace;color:var(--num)">1</code>: Raw16)</td></tr>
+              <tr><td class="param-name">subPath</td><td><span class="param-type">string</span></td><td><span class="param-target target-both">Both</span></td><td class="param-desc">저장 하위 경로</td></tr>
+              <tr><td class="param-name">timeoutMs</td><td><span class="param-type">integer</span></td><td><span class="param-target target-both">Both</span></td><td class="param-desc">다운로드 타임아웃 (ms)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Response — data</div>
+          <table class="param-table">
+            <thead><tr><th>필드</th><th>타입</th><th>대상</th><th>설명</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">result</td><td><span class="param-type">integer</span></td><td><span class="param-target target-both">Both</span></td><td class="param-desc"><code style="font-family:JetBrains Mono,monospace;color:var(--green)">0</code> 성공</td></tr>
+              <tr><td class="param-name">message</td><td><span class="param-type">string</span></td><td><span class="param-target target-both">Both</span></td><td class="param-desc">결과 메시지</td></tr>
+              <tr><td class="param-name">imgKey</td><td><span class="param-type">string</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">이미지 키</td></tr>
+              <tr><td class="param-name">width</td><td><span class="param-type">integer</span></td><td><span class="param-target target-both">Both</span></td><td class="param-desc">이미지 너비 (px)</td></tr>
+              <tr><td class="param-name">height</td><td><span class="param-type">integer</span></td><td><span class="param-target target-both">Both</span></td><td class="param-desc">이미지 높이 (px)</td></tr>
+              <tr><td class="param-name">absoluteImgPath</td><td><span class="param-type">string</span></td><td><span class="param-target target-both">Both</span></td><td class="param-desc">절대 경로</td></tr>
+              <tr><td class="param-name">relativeImgPath</td><td><span class="param-type">string</span></td><td><span class="param-target target-both">Both</span></td><td class="param-desc">상대 경로</td></tr>
+              <tr><td class="param-name">filename</td><td><span class="param-type">string</span></td><td><span class="param-target target-both">Both</span></td><td class="param-desc">파일명</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- GET /api/fpd/status -->
+    <div class="endpoint" id="status">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/api/fpd/status</span>
+        <span class="endpoint-summary">장치 상태 조회</span>
+        <span class="endpoint-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Description</div>
+          <div class="endpoint-desc">장치의 현재 상태를 조회합니다.</div>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Response — data</div>
+          <table class="param-table">
+            <thead><tr><th>필드</th><th>타입</th><th>대상</th><th>설명</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">result</td><td><span class="param-type">integer</span></td><td><span class="param-target target-both">Both</span></td><td class="param-desc"><code style="font-family:JetBrains Mono,monospace;color:var(--green)">0</code> 성공</td></tr>
+              <tr><td class="param-name">mode</td><td><span class="param-type">integer</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">동작 모드</td></tr>
+              <tr><td class="param-name">state</td><td><span class="param-type">integer</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">장비 상태</td></tr>
+              <tr><td class="param-name">errorCode</td><td><span class="param-type">integer</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">오류 코드</td></tr>
+              <tr><td class="param-name">hostId</td><td><span class="param-type">string</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">호스트 ID</td></tr>
+              <tr><td class="param-name">status</td><td><span class="param-type">object</span></td><td><span class="param-target target-lgdxd">LGDXD</span></td><td class="param-desc">모니터링 상태 (LGDXD_MONITORING)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">status Object — LGDXD_MONITORING</div>
+          <table class="param-table">
+            <thead><tr><th>필드</th><th>타입</th><th>설명</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">batteryPower</td><td><span class="param-type">integer</span></td><td class="param-desc">배터리 잔량</td></tr>
+              <tr><td class="param-name">wifiStatus</td><td><span class="param-type">integer</span></td><td class="param-desc">Wi-Fi 상태</td></tr>
+              <tr><td class="param-name">wifiSignalLevel</td><td><span class="param-type">integer</span></td><td class="param-desc">Wi-Fi 신호 강도</td></tr>
+              <tr><td class="param-name">ethernetStatus</td><td><span class="param-type">integer</span></td><td class="param-desc">이더넷 상태</td></tr>
+              <tr><td class="param-name">tiltStatus</td><td><span class="param-type">integer</span></td><td class="param-desc">기울기 상태</td></tr>
+              <tr><td class="param-name">detectorAngle</td><td><span class="param-type">integer</span></td><td class="param-desc">검출기 각도</td></tr>
+              <tr><td class="param-name">fpgaStatus</td><td><span class="param-type">integer</span></td><td class="param-desc">FPGA 상태</td></tr>
+              <tr><td class="param-name">dwTemperature</td><td><span class="param-type">integer</span></td><td class="param-desc">온도</td></tr>
+              <tr><td class="param-name">darkShotCount</td><td><span class="param-type">integer</span></td><td class="param-desc">다크 샷 횟수</td></tr>
+              <tr><td class="param-name">brightShotCount</td><td><span class="param-type">integer</span></td><td class="param-desc">브라이트 샷 횟수</td></tr>
+              <tr><td class="param-name">prepareTriggerStatus</td><td><span class="param-type">integer</span></td><td class="param-desc">준비 트리거 상태</td></tr>
+              <tr><td class="param-name">exposureTriggerStatus</td><td><span class="param-type">integer</span></td><td class="param-desc">노출 트리거 상태</td></tr>
+              <tr><td class="param-name">autoTriggerStatus</td><td><span class="param-type">integer</span></td><td class="param-desc">자동 트리거 상태</td></tr>
+              <tr><td class="param-name">dwACPwrConnStatus</td><td><span class="param-type">integer</span></td><td class="param-desc">AC 전원 연결 상태</td></tr>
+              <tr><td class="param-name">dwHV_Position</td><td><span class="param-type">integer</span></td><td class="param-desc">HV 위치</td></tr>
+              <tr><td class="param-name">dwNoImpacts</td><td><span class="param-type">integer</span></td><td class="param-desc">충격 횟수</td></tr>
+              <tr><td class="param-name">controlBoxConnection</td><td><span class="param-type">integer</span></td><td class="param-desc">컨트롤 박스 연결 상태</td></tr>
+              <tr><td class="param-name">gSensorStatus</td><td><span class="param-type">integer</span></td><td class="param-desc">G-센서 상태</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- POST /api/fpd/terminate -->
+    <div class="endpoint" id="terminate">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-post">POST</span>
+        <span class="endpoint-path">/api/fpd/terminate</span>
+        <span class="endpoint-summary">장치 사용 종료</span>
+        <span class="endpoint-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Description</div>
+          <div class="endpoint-desc">장치 사용을 종료합니다. 성공 여부와 관계없이 initialized 상태 및 플래그가 초기화됩니다.</div>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Request Example</div>
+          <div class="code-tabs">
+            <div class="code-tab-header">
+              <button class="code-tab-btn active" onclick="switchTab(this, 'term-ic')">InnoCare</button>
+              <button class="code-tab-btn" onclick="switchTab(this, 'term-lg')">LGDXD</button>
+            </div>
+            <div class="code-tab-content active" id="term-ic">
+              <pre><span class="json-key">{ "deviceId"</span>: <span class="json-str">"SN12345678"</span> }</pre>
+            </div>
+            <div class="code-tab-content" id="term-lg">
+              <pre>{}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GET /api/fpd/help -->
+    <div class="endpoint" id="help">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/api/fpd/help</span>
+        <span class="endpoint-summary">DLL 함수 도움말</span>
+        <span class="endpoint-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Description</div>
+          <div class="endpoint-desc">DLL Export 함수의 도움말을 조회합니다.</div>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Request Body</div>
+          <table class="param-table">
+            <thead><tr><th>필드</th><th>타입</th><th>설명</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">funcName</td><td><span class="param-type">string</span></td><td class="param-desc">조회할 함수명. 빈 문자열 전달 시 전체 목록 반환</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Response — data</div>
+          <table class="param-table">
+            <thead><tr><th>필드</th><th>타입</th><th>설명</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">result</td><td><span class="param-type">integer</span></td><td class="param-desc"><code style="font-family:JetBrains Mono,monospace;color:var(--green)">0</code> 성공</td></tr>
+              <tr><td class="param-name">message</td><td><span class="param-type">string</span></td><td class="param-desc">결과 메시지</td></tr>
+              <tr><td class="param-name">helpText</td><td><span class="param-type">string</span></td><td class="param-desc">도움말 텍스트</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Callback Section -->
+  <div class="section" id="callbacks">
+    <div class="section-header">
+      <span class="section-icon">🔔</span>
+      <span class="section-title">콜백 수신 API</span>
+      <span class="section-count">DLL → Server</span>
+    </div>
+    <div class="notice notice-info" style="margin-bottom:16px;">ℹ️ DLL이 <code style="font-family:JetBrains Mono,monospace">restApiUrl</code>로 이벤트를 자동 POST합니다. 클라이언트가 직접 호출하지 않습니다.</div>
+
+    <!-- /callback/fpd/ready -->
+    <div class="endpoint" id="cb-ready">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-cb">POST</span>
+        <span class="endpoint-path">/callback/fpd/ready</span>
+        <span class="endpoint-summary">촬영 대기 완료 이벤트</span>
+        <span class="endpoint-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Description</div>
+          <div class="endpoint-desc">촬영 대기 완료 이벤트. 수신 시 상태가 갱신됩니다.</div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="flow-state">xrayReady = true</span>
+            <span class="flow-state" style="background:var(--red-bg);color:var(--red);border-color:rgba(239,68,68,0.2)">imageReady = false</span>
+          </div>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Request Body (DLL → Server)</div>
+          <table class="param-table">
+            <thead><tr><th>필드</th><th>타입</th><th>대상</th><th>설명</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">result</td><td><span class="param-type">integer</span></td><td><span class="param-target target-both">Both</span></td><td class="param-desc">결과 코드</td></tr>
+              <tr><td class="param-name">dIdx</td><td><span class="param-type">integer</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">장비 인덱스</td></tr>
+              <tr><td class="param-name">serial</td><td><span class="param-type">string</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">시리얼 번호</td></tr>
+              <tr><td class="param-name">imageKey</td><td><span class="param-type">string</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">이미지 키</td></tr>
+              <tr><td class="param-name">xrayWinMs</td><td><span class="param-type">integer</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">X-Ray 허용 시간</td></tr>
+              <tr><td class="param-name">offsetWinMs</td><td><span class="param-type">integer</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">오프셋 허용 시간</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- /callback/fpd/image/prepare -->
+    <div class="endpoint" id="cb-prepare">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-cb">POST</span>
+        <span class="endpoint-path">/callback/fpd/image/prepare</span>
+        <span class="endpoint-summary">X-Ray 촬영 감지 이벤트</span>
+        <span class="endpoint-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Description</div>
+          <div class="endpoint-desc">X-Ray 촬영 감지 이벤트.</div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="flow-state" style="background:var(--red-bg);color:var(--red);border-color:rgba(239,68,68,0.2)">xrayReady = false</span>
+            <span class="flow-state" style="background:var(--red-bg);color:var(--red);border-color:rgba(239,68,68,0.2)">imageReady = false</span>
+          </div>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Request Body (DLL → Server)</div>
+          <table class="param-table">
+            <thead><tr><th>필드</th><th>타입</th><th>대상</th><th>설명</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">dIdx</td><td><span class="param-type">integer</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">장비 인덱스</td></tr>
+              <tr><td class="param-name">serial</td><td><span class="param-type">string</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">시리얼 번호</td></tr>
+              <tr><td class="param-name">imageKey</td><td><span class="param-type">string</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">이미지 키</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- /callback/fpd/image/complete -->
+    <div class="endpoint" id="cb-complete">
+      <div class="endpoint-header" onclick="toggle(this)">
+        <span class="method-badge method-cb">POST</span>
+        <span class="endpoint-path">/callback/fpd/image/complete</span>
+        <span class="endpoint-summary">이미지 수신 완료 이벤트</span>
+        <span class="endpoint-arrow">▶</span>
+      </div>
+      <div class="endpoint-body">
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Description</div>
+          <div class="endpoint-desc">이미지 수신 완료 이벤트.</div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="flow-state" style="background:var(--red-bg);color:var(--red);border-color:rgba(239,68,68,0.2)">xrayReady = false</span>
+            <span class="flow-state">imageReady = true</span>
+          </div>
+          <div class="notice notice-info" style="margin-top:10px;">ℹ️ 이 이벤트 수신 후 <code style="font-family:JetBrains Mono,monospace">GET /api/fpd/image</code>를 호출하면 안전하게 이미지를 획득할 수 있습니다.</div>
+        </div>
+        <div class="endpoint-section">
+          <div class="endpoint-section-title">Request Body (DLL → Server)</div>
+          <table class="param-table">
+            <thead><tr><th>필드</th><th>타입</th><th>대상</th><th>설명</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">dIdx</td><td><span class="param-type">integer</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">장비 인덱스</td></tr>
+              <tr><td class="param-name">serial</td><td><span class="param-type">string</span></td><td><span class="param-target target-innocare">InnoCare</span></td><td class="param-desc">시리얼 번호</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Last Callback Endpoints -->
+    <div style="margin-top:16px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+      <div style="padding:14px 20px;border-bottom:1px solid var(--border);font-size:12px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.8px;">마지막 수신 콜백 조회</div>
+      <div style="padding:4px 0;">
+        <div style="display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid var(--border);">
+          <span class="method-badge method-get">GET</span>
+          <span style="font-family:JetBrains Mono,monospace;font-size:13px;color:var(--text);">/callback/fpd/ready/last</span>
+          <span style="font-size:12px;color:var(--text-muted);margin-left:auto;">마지막 Ready 콜백 데이터</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid var(--border);">
+          <span class="method-badge method-get">GET</span>
+          <span style="font-family:JetBrains Mono,monospace;font-size:13px;color:var(--text);">/callback/fpd/image/prepare/last</span>
+          <span style="font-size:12px;color:var(--text-muted);margin-left:auto;">마지막 ImagePrepare 콜백 데이터</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;padding:10px 20px;">
+          <span class="method-badge method-get">GET</span>
+          <span style="font-family:JetBrains Mono,monospace;font-size:13px;color:var(--text);">/callback/fpd/image/complete/last</span>
+          <span style="font-size:12px;color:var(--text-muted);margin-left:auto;">마지막 ImageComplete 콜백 데이터</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flow Section -->
+  <div class="section" id="flow">
+    <div class="section-header">
+      <span class="section-icon">🔄</span>
+      <span class="section-title">정상 촬영 플로우</span>
+    </div>
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:28px 28px 8px;">
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="flow-num active">1</div>
+          <div class="flow-content">
+            <div><span class="flow-method method-post" style="color:var(--yellow)">POST</span><span class="flow-path">/api/fpd/initialize</span></div>
+            <div class="flow-note">DLL 모듈 초기화</div>
+            <div><span class="flow-state">initialized = true</span></div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num active">2</div>
+          <div class="flow-content">
+            <div><span class="flow-method method-post" style="color:var(--yellow)">POST</span><span class="flow-path">/api/fpd/connect</span></div>
+            <div class="flow-note">장치 접속</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num active">3</div>
+          <div class="flow-content">
+            <div><span class="flow-method method-post" style="color:var(--yellow)">POST</span><span class="flow-path">/api/fpd/ready</span></div>
+            <div class="flow-note">촬영 대기 요청</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num" style="background:var(--purple-bg);border-color:rgba(168,85,247,0.3);color:var(--purple)">4</div>
+          <div class="flow-content">
+            <div><span class="flow-method" style="color:var(--purple)">CB</span><span class="flow-path">/callback/fpd/ready</span></div>
+            <div class="flow-note">DLL 콜백 수신</div>
+            <div><span class="flow-state">xrayReady = true</span></div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">5</div>
+          <div class="flow-content">
+            <div style="font-size:13px;color:var(--text-muted);font-style:italic;">X-Ray 촬영 실행</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num" style="background:var(--purple-bg);border-color:rgba(168,85,247,0.3);color:var(--purple)">6</div>
+          <div class="flow-content">
+            <div><span class="flow-method" style="color:var(--purple)">CB</span><span class="flow-path">/callback/fpd/image/prepare</span></div>
+            <div class="flow-note">촬영 감지 콜백</div>
+            <div><span class="flow-state" style="background:var(--red-bg);color:var(--red);border-color:rgba(239,68,68,0.2)">xrayReady = false</span></div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num" style="background:var(--purple-bg);border-color:rgba(168,85,247,0.3);color:var(--purple)">7</div>
+          <div class="flow-content">
+            <div><span class="flow-method" style="color:var(--purple)">CB</span><span class="flow-path">/callback/fpd/image/complete</span></div>
+            <div class="flow-note">이미지 수신 완료 콜백</div>
+            <div><span class="flow-state">imageReady = true</span></div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num active">8</div>
+          <div class="flow-content">
+            <div><span class="flow-method" style="color:var(--green)">GET</span><span class="flow-path">/api/fpd/ready/image</span></div>
+            <div class="flow-note">imageReady 확인 (true이면 진행)</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num active">9</div>
+          <div class="flow-content">
+            <div><span class="flow-method" style="color:var(--green)">GET</span><span class="flow-path">/api/fpd/image</span></div>
+            <div class="flow-note">이미지 다운로드</div>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num active">10</div>
+          <div class="flow-content">
+            <div><span class="flow-method method-post" style="color:var(--yellow)">POST</span><span class="flow-path">/api/fpd/terminate</span></div>
+            <div class="flow-note">장치 사용 종료</div>
+            <div><span class="flow-state" style="background:var(--red-bg);color:var(--red);border-color:rgba(239,68,68,0.2)">initialized = false</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<script>
+function toggle(header) {
+  const endpoint = header.parentElement;
+  endpoint.classList.toggle('open');
+}
+
+function switchTab(btn, targetId) {
+  const tabHeader = btn.parentElement;
+  const tabContainer = tabHeader.parentElement;
+  tabHeader.querySelectorAll('.code-tab-btn').forEach(b => b.classList.remove('active'));
+  tabContainer.querySelectorAll('.code-tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(targetId).classList.add('active');
+}
+
+// Sidebar active link tracking
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+  });
+});
+
+// Open first endpoint in each section by default
+document.querySelectorAll('.endpoint:first-of-type').forEach(ep => {
+  ep.classList.add('open');
+});
+</script>
+</body>
+</html>
