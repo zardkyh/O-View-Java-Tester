@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>O-View FPD Plugins — API Reference</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --surface: #fff;
+    --border: #e0e0e0;
+    --text: #1a1a1a;
+    --text-muted: #666;
+    --primary: #4a90d9;
+    --primary-dark: #2c6fad;
+    --innocare: #3b82f6;
+    --innocare-bg: #eff6ff;
+    --innocare-border: #bfdbfe;
+    --lgdxd: #8b5cf6;
+    --lgdxd-bg: #f5f3ff;
+    --lgdxd-border: #ddd6fe;
+    --success: #16a34a;
+    --success-bg: #f0fdf4;
+    --callback-color: #d97706;
+    --callback-bg: #fffbeb;
+    --callback-border: #fcd34d;
+    --code-bg: #1e1e2e;
+    --code-text: #cdd6f4;
+    --tag-get: #61affe;
+    --tag-post: #49cc90;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.07);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── TOP NAV ── */
+  header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+    color: #fff;
+    padding: 0 32px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,.3);
+  }
+  .header-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 60px;
+  }
+  .header-logo { font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
+  .header-logo span { color: #60a5fa; }
+  .header-badge {
+    background: rgba(96,165,250,.18);
+    border: 1px solid rgba(96,165,250,.4);
+    color: #93c5fd;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .5px;
+  }
+  .header-desc { color: #94a3b8; font-size: 12px; margin-left: auto; }
+
+  /* ── LAYOUT ── */
+  .layout { display: flex; max-width: 1280px; margin: 0 auto; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 60px;
+    height: calc(100vh - 60px);
+    overflow-y: auto;
+    padding: 24px 0;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #ddd; border-radius: 4px; }
+  .sidebar-section { margin-bottom: 8px; }
+  .sidebar-plugin-label {
+    padding: 8px 20px 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 20px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 13px;
+    border-left: 3px solid transparent;
+    transition: all .15s;
+  }
+  .sidebar a:hover { color: var(--text); background: var(--bg); border-left-color: var(--border); }
+  .sidebar a.active { color: var(--primary); background: #eff6ff; border-left-color: var(--primary); font-weight: 600; }
+  .sidebar .fn-badge {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    margin-left: auto;
+  }
+  .badge-innocare { background: var(--innocare-bg); color: var(--innocare); }
+  .badge-lgdxd { background: var(--lgdxd-bg); color: var(--lgdxd); }
+
+  /* ── MAIN ── */
+  main {
+    flex: 1;
+    min-width: 0;
+    padding: 32px 40px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 36px 40px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(96,165,250,.08);
+  }
+  .hero h1 { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+  .hero p { color: #94a3b8; font-size: 14px; line-height: 1.7; max-width: 600px; }
+  .hero-meta {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .hero-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+  .hero-meta-item .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 48px; }
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .plugin-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: .3px;
+  }
+  .tag-innocare { background: var(--innocare-bg); color: var(--innocare); border: 1px solid var(--innocare-border); }
+  .tag-lgdxd { background: var(--lgdxd-bg); color: var(--lgdxd); border: 1px solid var(--lgdxd-border); }
+  .tag-common { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+
+  /* ── FUNCTION BLOCK ── */
+  .fn-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .fn-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+    transition: background .15s;
+  }
+  .fn-header:hover { background: var(--bg); }
+  .fn-verb {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 4px;
+    min-width: 56px;
+    text-align: center;
+    letter-spacing: .5px;
+  }
+  .verb-dll { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+  .fn-name { font-size: 15px; font-weight: 700; font-family: 'Courier New', monospace; }
+  .fn-summary { color: var(--text-muted); font-size: 13px; flex: 1; }
+  .fn-chevron { color: var(--text-muted); font-size: 12px; transition: transform .2s; margin-left: auto; }
+  .fn-block.open .fn-chevron { transform: rotate(180deg); }
+  .fn-body { display: none; border-top: 1px solid var(--border); }
+  .fn-block.open .fn-body { display: block; }
+  .fn-body-inner { padding: 24px 24px; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .tab-btn {
+    padding: 8px 18px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    font-weight: 500;
+    transition: all .15s;
+  }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── PARAMS TABLE ── */
+  .params-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .params-table th {
+    background: var(--bg);
+    text-align: left;
+    padding: 8px 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .params-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: top;
+  }
+  .params-table tr:last-child td { border-bottom: none; }
+  .params-table tr:hover td { background: var(--bg); }
+  .key-name {
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: #be185d;
+    font-weight: 600;
+  }
+  .type-badge {
+    display: inline-block;
+    background: #f0f9ff;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-family: 'Courier New', monospace;
+  }
+  .required-badge {
+    display: inline-block;
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+  .optional-badge {
+    display: inline-block;
+    background: #f8fafc;
+    color: #94a3b8;
+    border: 1px solid #e2e8f0;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+  .default-val {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: #059669;
+    background: #f0fdf4;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: var(--code-bg);
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 12px 0;
+  }
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: rgba(255,255,255,.06);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .code-lang {
+    font-size: 11px;
+    color: #6c7086;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .copy-btn {
+    font-size: 11px;
+    color: #6c7086;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px 8px;
+    border-radius: 3px;
+    transition: all .15s;
+  }
+  .copy-btn:hover { background: rgba(255,255,255,.1); color: #cdd6f4; }
+  .code-block pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'Courier New', Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--code-text);
+  }
+  .code-block pre .kw { color: #cba6f7; }
+  .code-block pre .str { color: #a6e3a1; }
+  .code-block pre .num { color: #fab387; }
+  .code-block pre .key { color: #89dceb; }
+  .code-block pre .comment { color: #6c7086; font-style: italic; }
+  .code-block pre .type { color: #f38ba8; }
+
+  /* ── CALLBACK BLOCK ── */
+  .callback-block {
+    background: var(--callback-bg);
+    border: 1px solid var(--callback-border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+  .callback-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--callback-color);
+    margin-bottom: 8px;
+  }
+  .callback-url {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    background: rgba(0,0,0,.05);
+    padding: 4px 10px;
+    border-radius: 4px;
+    color: #92400e;
+    margin-bottom: 10px;
+    display: inline-block;
+  }
+  .http-post {
+    background: #d1fae5;
+    color: #065f46;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 3px;
+    letter-spacing: .5px;
+  }
+
+  /* ── NOTICE ── */
+  .notice {
+    display: flex;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 12px 0;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .notice-warn { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
+  .notice-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+  .notice-diff { background: #f5f3ff; border: 1px solid #ddd6fe; color: #5b21b6; }
+  .notice-icon { font-size: 16px; flex-shrink: 0; }
+
+  /* ── COMPARISON TABLE ── */
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .compare-table th {
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    border-bottom: 2px solid var(--border);
+  }
+  .compare-table th:nth-child(2) { color: var(--innocare); }
+  .compare-table th:nth-child(3) { color: var(--lgdxd); }
+  .compare-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: top;
+  }
+  .compare-table td:first-child { font-weight: 600; color: var(--text-muted); }
+  .compare-table tr:hover td { background: var(--bg); }
+  code { font-family: 'Courier New', monospace; background: #f1f5f9; padding: 1px 5px; border-radius: 3px; font-size: 12px; color: #be185d; }
+
+  /* ── SIGNATURE BOX ── */
+  .signature-box {
+    background: var(--code-bg);
+    border-radius: 6px;
+    padding: 14px 18px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: var(--code-text);
+    margin: 12px 0;
+  }
+  .sig-type { color: #cba6f7; }
+  .sig-name { color: #89b4fa; font-weight: 700; }
+  .sig-param { color: #fab387; }
+
+  /* ── RESPONSE RESULT ── */
+  .result-ok { color: var(--success); font-weight: 700; }
+  .result-err { color: #dc2626; font-weight: 700; }
+
+  /* ── INFO GRID ── */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+  }
+  .info-card-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); margin-bottom: 8px; }
+  .info-card-value { font-size: 14px; font-weight: 600; }
+
+  /* ── SCROLL TO TOP ── */
+  .top-btn {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--primary);
+    color: #fff;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+  }
+  .top-btn.visible { opacity: 1; pointer-events: auto; }
+
+  /* ── SEARCH ── */
+  .search-wrap { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .search-input {
+    width: 100%;
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .search-input:focus { border-color: var(--primary); }
+
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    main { padding: 20px; }
+    .info-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-logo">O-View <span>FPD</span> Plugins</div>
+    <span class="header-badge">v1.0</span>
+    <span class="header-desc">Windows DLL Export Function Reference</span>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="search-wrap">
+      <input class="search-input" type="search" placeholder="함수 검색..." id="searchInput" />
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-plugin-label">Overview</div>
+      <a href="#overview">📋 개요 및 공통 사항</a>
+      <a href="#callbacks">📡 REST API 콜백</a>
+      <a href="#samples">💻 샘플 코드</a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-plugin-label">InnoCarePlugin</div>
+      <a href="#ic-initialize">Initialize <span class="fn-badge badge-innocare">IC</span></a>
+      <a href="#ic-connect">Connect <span class="fn-badge badge-innocare">IC</span></a>
+      <a href="#ic-ready">Ready <span class="fn-badge badge-innocare">IC</span></a>
+      <a href="#ic-cancel">Cancel <span class="fn-badge badge-innocare">IC</span></a>
+      <a href="#ic-getimage">GetImage <span class="fn-badge badge-innocare">IC</span></a>
+      <a href="#ic-getstatus">GetStatus <span class="fn-badge badge-innocare">IC</span></a>
+      <a href="#ic-terminate">Terminate <span class="fn-badge badge-innocare">IC</span></a>
+      <a href="#ic-help">Help <span class="fn-badge badge-innocare">IC</span></a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-plugin-label">LgDxdPlugin</div>
+      <a href="#lg-initialize">Initialize <span class="fn-badge badge-lgdxd">LG</span></a>
+      <a href="#lg-connect">Connect <span class="fn-badge badge-lgdxd">LG</span></a>
+      <a href="#lg-ready">Ready <span class="fn-badge badge-lgdxd">LG</span></a>
+      <a href="#lg-cancel">Cancel <span class="fn-badge badge-lgdxd">LG</span></a>
+      <a href="#lg-getimage">GetImage <span class="fn-badge badge-lgdxd">LG</span></a>
+      <a href="#lg-getstatus">GetStatus <span class="fn-badge badge-lgdxd">LG</span></a>
+      <a href="#lg-terminate">Terminate <span class="fn-badge badge-lgdxd">LG</span></a>
+      <a href="#lg-help">Help <span class="fn-badge badge-lgdxd">LG</span></a>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-plugin-label">Reference</div>
+      <a href="#comparison">⚖️ 플러그인 비교</a>
+      <a href="#errorcodes">🔴 에러 코드</a>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- HERO -->
+    <div class="hero" id="overview">
+      <h1>O-View FPD Plugins — Export API Reference</h1>
+      <p>InnoCarePlugin과 LgDxdPlugin은 각각 InnoCare FPD와 LG DXD 하드웨어를 제어하기 위한 Windows DLL 플러그인입니다. 두 플러그인은 동일한 8개 Export 함수 구조를 공유하며, 상위 시스템이 제조사와 무관하게 동일한 인터페이스로 FPD 장치를 제어할 수 있도록 설계되어 있습니다.</p>
+      <div class="hero-meta">
+        <div class="hero-meta-item"><span class="dot" style="background:#60a5fa"></span>호출 규약: __cdecl</div>
+        <div class="hero-meta-item"><span class="dot" style="background:#34d399"></span>링크: extern "C"</div>
+        <div class="hero-meta-item"><span class="dot" style="background:#f59e0b"></span>입출력: JSON 문자열</div>
+        <div class="hero-meta-item"><span class="dot" style="background:#a78bfa"></span>비동기: REST API 콜백</div>
+      </div>
+    </div>
+
+    <!-- COMMON -->
+    <div class="section">
+      <div class="section-title">📌 공통 사항 <span class="plugin-tag tag-common">공통</span></div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-card-title">함수 시그니처</div>
+          <div class="signature-box">
+            <span class="sig-type">char*</span> <span style="color:#6c7086;">__cdecl</span> <span class="sig-name">FunctionName</span>(<span class="sig-type">const char*</span> <span class="sig-param">pszParams</span>);
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">반환된 <code>char*</code>는 DLL 내부에서 관리되며, 호출자가 별도 해제할 필요 없습니다.</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">공통 응답 필드</div>
+          <table class="params-table" style="margin-top:4px;">
+            <thead><tr><th>Key</th><th>Type</th><th>설명</th></tr></thead>
+            <tbody>
+              <tr><td><span class="key-name">result</span></td><td><span class="type-badge">number</span></td><td><span class="result-ok">0</span> = 성공 · 그 외 = 실패 코드</td></tr>
+              <tr><td><span class="key-name">message</span></td><td><span class="type-badge">string</span></td><td>상태 또는 오류 설명 메시지</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REST Callbacks -->
+      <div id="callbacks" style="margin-top:8px;">
+        <div style="font-weight:700;font-size:15px;margin-bottom:12px;">📡 REST API 콜백 이벤트</div>
+        <table class="params-table">
+          <thead><tr><th>이벤트</th><th>URL 패턴</th><th>발생 시점</th></tr></thead>
+          <tbody>
+            <tr>
+              <td style="width: 140px;">AED 촬영 대기 완료</td>
+              <td><code>{restApiUrl}/callback/fpd/ready</code></td>
+              <td>Ready 호출 후 장치 준비 완료 시</td>
+            </tr>
+            <tr>
+              <td style="width: 140px;">X-Ray 촬영 감지</td>
+              <td><code>{restApiUrl}/callback/fpd/image/prepare</code></td>
+              <td>X-Ray 노출 감지 시</td>
+            </tr>
+            <tr>
+              <td style="width: 140px;">이미지 수신 완료</td>
+              <td><code>{restApiUrl}/callback/fpd/image/complete</code></td>
+              <td>장치로 부터 이미지 데이터 수신이 완료됨. 이 이벤트를 받은 후에 GetImage()를 호출하여 이미지를 저장할 수 있다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SAMPLE CODE -->
+    <div class="section" id="samples">
+      <div class="section-title">💻 샘플 코드 — Initialize()</div>
+      <div class="fn-block open">
+        <div class="fn-header" onclick="toggleBlock(this)">
+          <span class="fn-verb verb-dll">DLL</span>
+          <span class="fn-name">Initialize</span>
+          <span class="fn-summary">C++ / Java 호출 예시</span>
+          <span class="fn-chevron">▲</span>
+        </div>
+        <div class="fn-body">
+          <div class="fn-body-inner">
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab(this,'sample-cpp')">C++</button>
+              <button class="tab-btn" onclick="switchTab(this,'sample-java')">Java (JNA)</button>
+            </div>
+            <div class="tab-panel active" id="sample-cpp">
+              <div class="code-block">
+                <div class="code-header"><span class="code-lang">C++</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><span class="comment">// DLL 로드</span>
+HMODULE hDll = LoadLibraryA(<span class="str">"InnoCarePlugin_64.dll"</span>);  <span class="comment">// 또는 LgDxdPlugin_64.dll</span>
+<span class="kw">if</span> (!hDll) { std::cerr &lt;&lt; <span class="str">"DLL 로드 실패: "</span> &lt;&lt; GetLastError(); <span class="kw">return</span> -<span class="num">1</span>; }
+
+<span class="comment">// 함수 포인터 획득</span>
+<span class="kw">typedef</span> <span class="type">char*</span> (__cdecl* FnInitialize)(<span class="kw">const</span> <span class="type">char*</span>);
+FnInitialize Initialize = (FnInitialize)GetProcAddress(hDll, <span class="str">"Initialize"</span>);
+
+<span class="comment">// InnoCarePlugin 파라미터</span>
+<span class="kw">const</span> <span class="type">char*</span> pszParams =
+    <span class="str">"{"
+    "  \"discover\": 1,"
+    "  \"mask\": \"255.255.255.0\","
+    "  \"replyTime\": 3,"
+    "  \"restApiUrl\": \"http://localhost:8080\""
+    "}"</span>;
+
+<span class="comment">// LgDxdPlugin: const char* pszParams = "{ \"restApiUrl\": \"http://localhost:8080\" }";</span>
+
+<span class="type">char*</span> pszResult = Initialize(pszParams);
+<span class="kw">if</span> (pszResult) std::cout &lt;&lt; <span class="str">"응답: "</span> &lt;&lt; pszResult;
+FreeLibrary(hDll);</pre>
+              </div>
+            </div>
+            <div class="tab-panel" id="sample-java">
+              <div class="code-block">
+                <div class="code-header"><span class="code-lang">Java (JNA)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre><span class="comment">// JNA 의존성: net.java.dev.jna:jna (pom.xml에 추가)</span>
+<span class="kw">public interface</span> <span class="type">FpdPlugin</span> <span class="kw">extends</span> Library {
+    <span class="type">String</span> Initialize(<span class="type">String</span> pszParams);
+}
+
+<span class="comment">// DLL 로드 (InnoCarePlugin 또는 LgDxdPlugin)</span>
+FpdPlugin plugin = Native.load(<span class="str">"InnoCarePlugin_64"</span>, FpdPlugin.<span class="kw">class</span>);
+
+<span class="comment">// InnoCarePlugin 파라미터</span>
+<span class="type">String</span> params = <span class="str">"{"
+    + "\"discover\": 1,"
+    + "\"mask\": \"255.255.255.0\","
+    + "\"replyTime\": 3,"
+    + "\"restApiUrl\": \"http://localhost:8080\""
+    + "}"</span>;
+
+<span class="comment">// LgDxdPlugin: String params = "{ \"restApiUrl\": \"http://localhost:8080\" }";</span>
+
+<span class="type">String</span> result = plugin.Initialize(params);
+System.out.println(<span class="str">"응답: "</span> + result);</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- INNOCAREPLUGIN -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <div class="section">
+      <div class="section-title">
+        🔵 InnoCarePlugin
+        <span class="plugin-tag tag-innocare">InnoCare FPD</span>
+      </div>
+      <div class="notice notice-info"><span class="notice-icon">ℹ️</span><span>UDP 브로드캐스트로 장치를 탐색하며, 시리얼 번호(<code>deviceId</code>)로 장치를 식별합니다. 최대 32개의 장치를 동시에 관리할 수 있습니다.</span></div>
+
+      <!-- IC: Initialize -->
+      <div class="fn-block open" id="ic-initialize">
+        <div class="fn-header" onclick="toggleBlock(this)">
+          <span class="fn-verb verb-dll">DLL</span>
+          <span class="fn-name">Initialize</span>
+          <span class="fn-summary">SDK 초기화 및 FPD 장치 탐색</span>
+          <span class="fn-chevron">▲</span>
+        </div>
+        <div class="fn-body">
+          <div class="fn-body-inner">
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab(this,'ic-init-req')">Request</button>
+              <button class="tab-btn" onclick="switchTab(this,'ic-init-res')">Response</button>
+            </div>
+            <div class="tab-panel active" id="ic-init-req">
+              <table class="params-table">
+                <thead><tr><th>Key</th><th>Type</th><th>Default</th><th>Required</th><th>설명</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="key-name">discover</span></td><td><span class="type-badge">number</span></td><td><span class="default-val">1</span></td><td><span class="optional-badge">optional</span></td><td>전체 장치 탐색 여부 (<code>1</code>=전체, <code>0</code>=서브넷 필터)</td></tr>
+                  <tr><td><span class="key-name">mask</span></td><td><span class="type-badge">string</span></td><td><span class="default-val">"255.255.255.0"</span></td><td><span class="optional-badge">optional</span></td><td>서브넷 마스크</td></tr>
+                  <tr><td><span class="key-name">replyTime</span></td><td><span class="type-badge">number (초)</span></td><td><span class="default-val">3</span></td><td><span class="optional-badge">optional</span></td><td>장치 응답 대기 시간</td></tr>
+                  <tr><td><span class="key-name">restApiUrl</span></td><td><span class="type-badge">string</span></td><td>—</td><td><span class="required-badge">required</span></td><td>비동기 이벤트 콜백 수신용 REST API 기본 URL</td></tr>
+                </tbody>
+              </table>
+              <div class="code-block" style="margin-top:12px;">
+                <div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre>{
+  <span class="key">"discover"</span>: <span class="num">1</span>,
+  <span class="key">"mask"</span>: <span class="str">"255.255.255.0"</span>,
+  <span class="key">"replyTime"</span>: <span class="num">3</span>,
+  <span class="key">"restApiUrl"</span>: <span class="str">"http://localhost:8080"</span>
+}</pre>
+              </div>
+            </div>
+            <div class="tab-panel" id="ic-init-res">
+              <table class="params-table">
+                <thead><tr><th>Key</th><th>Type</th><th>설명</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="key-name">result</span></td><td><span class="type-badge">number</span></td><td><span class="result-ok">0</span> = 성공, 음수 = InxResult 에러 코드</td></tr>
+                  <tr><td><span class="key-name">message</span></td><td><span class="type-badge">string</span></td><td>추가 메시지</td></tr>
+                  <tr><td><span class="key-name">devices</span></td><td><span class="type-badge">array</span></td><td>탐색된 장치 목록 (최대 32개)</td></tr>
+                  <tr><td><span class="key-name">devices[].deviceId</span></td><td><span class="type-badge">number</span></td><td>장치 내부 인덱스</td></tr>
+                  <tr><td><span class="key-name">devices[].serial</span></td><td><span class="type-badge">string</span></td><td>장치 시리얼 번호</td></tr>
+                </tbody>
+              </table>
+              <div class="code-block" style="margin-top:12px;">
+                <div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                <pre>{
+  <span class="key">"result"</span>: <span class="num">0</span>,
+  <span class="key">"message"</span>: <span class="str">""</span>,
+  <span class="key">"devices"</span>: [
+    { <span class="key">"deviceId"</span>: <span class="num">0</span>, <span class="key">"serial"</span>: <span class="str">"BC02261014"</span> }
+  ]
+}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IC: Connect -->
+      <div class="fn-block" id="ic-connect">
+        <div class="fn-header" onclick="toggleBlock(this)">
+          <span class="fn-verb verb-dll">DLL</span>
+          <span class="fn-name">Connect</span>
+          <span class="fn-summary">시리얼 번호로 FPD 장치에 연결</span>
+          <span class="fn-chevron">▼</span>
+        </div>
+        <div class="fn-body">
+          <div class="fn-body-inner">
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab(this,'ic-conn-req')">Request</button>
+              <button class="tab-btn" onclick="switchTab(this,'ic-conn-res')">Response</button>
+            </div>
+            <div class="tab-panel active" id="ic-conn-req">
+              <table class="params-table">
+                <thead><tr><th>Key</th><th>Type</th><th>Required</th><th>설명</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="key-name">deviceId</span></td><td><span class="type-badge">string</span></td><td><span class="required-badge">required</span></td><td>연결할 장치 시리얼 번호 (<code>Initialize</code> 응답의 <code>devices[].serial</code>)</td></tr>
+                </tbody>
+              </table>
+              <div class="code-block" style="margin-top:12px;"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"deviceId"</span>: <span class="str">"BC02261014"</span> }</pre></div>
+            </div>
+            <div class="tab-panel" id="ic-conn-res">
+              <table class="params-table">
+                <thead><tr><th>Key</th><th>Type</th><th>설명</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="key-name">result</span></td><td><span class="type-badge">number</span></td><td><span class="result-ok">0</span> = 성공, 음수 = InxResult 에러 코드</td></tr>
+                  <tr><td><span class="key-name">message</span></td><td><span class="type-badge">string</span></td><td>추가 메시지</td></tr>
+                  <tr><td><span class="key-name">deviceId</span></td><td><span class="type-badge">string</span></td><td>연결된 장치 시리얼 번호</td></tr>
+                </tbody>
+              </table>
+              <div class="code-block" style="margin-top:12px;"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"result"</span>: <span class="num">0</span>, <span class="key">"message"</span>: <span class="str">""</span>, <span class="key">"deviceId"</span>: <span class="str">"BC02261014"</span> }</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IC: Ready -->
+      <div class="fn-block" id="ic-ready">
+        <div class="fn-header" onclick="toggleBlock(this)">
+          <span class="fn-verb verb-dll">DLL</span>
+          <span class="fn-name">Ready</span>
+          <span class="fn-summary">AED 방식으로 촬영 대기 상태 진입</span>
+          <span class="fn-chevron">▼</span>
+        </div>
+        <div class="fn-body">
+          <div class="fn-body-inner">
+            <div class="notice notice-warn"><span class="notice-icon">⚠️</span><span>Ready 호출 시 이전 촬영 정보가 초기화됩니다. 기존 이미지를 더 이상 <code>GetImage</code>로 획득할 수 없습니다.</span></div>
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab(this,'ic-ready-req')">Request</button>
+              <button class="tab-btn" onclick="switchTab(this,'ic-ready-res')">Response</button>
+              <button class="tab-btn" onclick="switchTab(this,'ic-ready-cb')">Callback</button>
+            </div>
+            <div class="tab-panel active" id="ic-ready-req">
+              <table class="params-table">
+                <thead><tr><th>Key</th><th>Type</th><th>Default</th><th>Required</th><th>설명</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="key-name">deviceId</span></td><td><span class="type-badge">string</span></td><td>—</td><td><span class="required-badge">required</span></td><td>대기를 요청할 장치 시리얼 번호</td></tr>
+                  <tr><td><span class="key-name">xrayWinMs</span></td><td><span class="type-badge">number (ms)</span></td><td><span class="default-val">500</span></td><td><span class="optional-badge">optional</span></td><td>X-ray 윈도우 시간</td></tr>
+                  <tr><td><span class="key-name">offsetWinMs</span></td><td><span class="type-badge">number (ms)</span></td><td><span class="default-val">500</span></td><td><span class="optional-badge">optional</span></td><td>Offset 윈도우 시간</td></tr>
+                  <tr><td><span class="key-name">sleepTimeMs</span></td><td><span class="type-badge">number (ms)</span></td><td><span class="default-val">100</span></td><td><span class="optional-badge">optional</span></td><td>내부 폴링 대기 간격. 실제 대기 시간 = <code>sleepTimeMs × 2</code></td></tr>
+                </tbody>
+              </table>
+              <div class="code-block" style="margin-top:12px;"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{
+  <span class="key">"deviceId"</span>: <span class="str">"BC02261014"</span>,
+  <span class="key">"xrayWinMs"</span>: <span class="num">500</span>,
+  <span class="key">"offsetWinMs"</span>: <span class="num">500</span>,
+  <span class="key">"sleepTimeMs"</span>: <span class="num">100</span>
+}</pre></div>
+            </div>
+            <div class="tab-panel" id="ic-ready-res">
+              <div class="code-block"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"result"</span>: <span class="num">0</span>, <span class="key">"message"</span>: <span class="str">""</span>, <span class="key">"deviceId"</span>: <span class="str">"BC02261014"</span> }</pre></div>
+            </div>
+            <div class="tab-panel" id="ic-ready-cb">
+              <div class="callback-block">
+                <div class="callback-title">📡 AED 준비 완료 콜백</div>
+                <div><span class="http-post">POST</span> <span class="callback-url">{restApiUrl}/callback/fpd/ready</span></div>
+                <div class="code-block" style="margin-top:10px;"><div class="code-header"><span class="code-lang">JSON Body</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{
+  <span class="key">"dIdx"</span>: <span class="num">0</span>,
+  <span class="key">"serial"</span>: <span class="str">"BC02261014"</span>,
+  <span class="key">"result"</span>: <span class="num">0</span>,
+  <span class="key">"type"</span>: <span class="num">1</span>,
+  <span class="key">"ofstType"</span>: <span class="num">1</span>,
+  <span class="key">"xrayWinMs"</span>: <span class="num">500</span>,
+  <span class="key">"offsetWinMs"</span>: <span class="num">500</span>,
+  <span class="key">"num"</span>: <span class="num">1</span>,
+  <span class="key">"imageKey"</span>: <span class="str">"A1B2C3D4E5F6..."</span>,
+  <span class="key">"userKey"</span>: <span class="str">""</span>
+}</pre></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IC: Cancel -->
+      <div class="fn-block" id="ic-cancel">
+        <div class="fn-header" onclick="toggleBlock(this)">
+          <span class="fn-verb verb-dll">DLL</span>
+          <span class="fn-name">Cancel</span>
+          <span class="fn-summary">촬영 대기 상태 취소 및 변수 초기화</span>
+          <span class="fn-chevron">▼</span>
+        </div>
+        <div class="fn-body">
+          <div class="fn-body-inner">
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab(this,'ic-cancel-req')">Request</button>
+              <button class="tab-btn" onclick="switchTab(this,'ic-cancel-res')">Response</button>
+            </div>
+            <div class="tab-panel active" id="ic-cancel-req">
+              <table class="params-table">
+                <thead><tr><th>Key</th><th>Type</th><th>Required</th><th>설명</th></tr></thead>
+                <tbody><tr><td><span class="key-name">deviceId</span></td><td><span class="type-badge">string</span></td><td><span class="required-badge">required</span></td><td>취소를 요청할 장치 시리얼 번호</td></tr></tbody>
+              </table>
+              <div class="code-block" style="margin-top:12px;"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"deviceId"</span>: <span class="str">"BC02261014"</span> }</pre></div>
+            </div>
+            <div class="tab-panel" id="ic-cancel-res">
+              <div class="code-block"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"result"</span>: <span class="num">0</span>, <span class="key">"message"</span>: <span class="str">""</span>, <span class="key">"deviceId"</span>: <span class="str">"BC02261014"</span> }</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IC: GetImage -->
+      <div class="fn-block" id="ic-getimage">
+        <div class="fn-header" onclick="toggleBlock(this)">
+          <span class="fn-verb verb-dll">DLL</span>
+          <span class="fn-name">GetImage</span>
+          <span class="fn-summary">촬영된 이미지를 FPD 장치로부터 수신하여 파일로 저장</span>
+          <span class="fn-chevron">▼</span>
+        </div>
+        <div class="fn-body">
+          <div class="fn-body-inner">
+            <div class="notice notice-info"><span class="notice-icon">ℹ️</span><span>전제 조건: <code>Ready</code> 후 X-Ray 촬영이 완료되어 이미지가 준비된 상태여야 하고, 파일명은<code>original.raw</code>로 고정됩니다.. <BR>&nbsp&nbsp&nbsp※ 안전하게 <code>{restApiUrl}/callback/fpd/image/complete</code> 콜백 이벤트를 수신한 시점에 호출합니다.</BR></span></div>
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab(this,'ic-img-req')">Request</button>
+              <button class="tab-btn" onclick="switchTab(this,'ic-img-res')">Response</button>
+              <button class="tab-btn" onclick="switchTab(this,'ic-img-cb')">Callbacks</button>
+            </div>
+            <div class="tab-panel active" id="ic-img-req">
+              <table class="params-table">
+                <thead><tr><th>Key</th><th>Type</th><th>Default</th><th>Required</th><th>설명</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="key-name">deviceId</span></td><td><span class="type-badge">string</span></td><td>—</td><td><span class="required-badge">required</span></td><td>이미지를 요청할 장치 시리얼 번호</td></tr>
+                  <tr><td><span class="key-name">InxImgType</span></td><td><span class="type-badge">number</span></td><td><span class="default-val">1</span></td><td><span class="optional-badge">optional</span></td><td>이미지 종류 (<code>1</code>=Raw16). <code>innocare_fpd_api.h</code>의 <code>InxImgType</code> 참조</td></tr>
+                  <tr><td><span class="key-name">subPath</span></td><td><span class="type-badge">string</span></td><td>—</td><td><span class="optional-badge">optional</span></td><td>이미지를 저장할 상대 경로 (예: <code>"Images"</code>)</td></tr>
+                  <tr><td><span class="key-name">timeoutMs</span></td><td><span class="type-badge">number (ms)</span></td><td><span class="default-val">5000</span></td><td><span class="optional-badge">optional</span></td><td>이미지 전송 대기 타임아웃</td></tr>
+                </tbody>
+              </table>
+              <div class="code-block" style="margin-top:12px;"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{
+  <span class="key">"deviceId"</span>: <span class="str">"BC02261014"</span>,
+  <span class="key">"InxImgType"</span>: <span class="num">1</span>,
+  <span class="key">"subPath"</span>: <span class="str">"Images"</span>,
+  <span class="key">"timeoutMs"</span>: <span class="num">5000</span>
+}</pre></div>
+            </div>
+            <div class="tab-panel" id="ic-img-res">
+              <table class="params-table">
+                <thead><tr><th>Key</th><th>Type</th><th>설명</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="key-name">result</span></td><td><span class="type-badge">number</span></td><td><span class="result-ok">0</span> = 성공, 음수 = InxResult 에러 코드</td></tr>
+                  <tr><td><span class="key-name">message</span></td><td><span class="type-badge">string</span></td><td>추가 메시지</td></tr>
+                  <tr><td><span class="key-name">deviceId</span></td><td><span class="type-badge">string</span></td><td>장치 시리얼 번호</td></tr>
+                  <tr><td><span class="key-name">imgType</span></td><td><span class="type-badge">number</span></td><td>수신한 이미지 종류 (InxImgType)</td></tr>
+                  <tr><td><span class="key-name">imgKey</span></td><td><span class="type-badge">string</span></td><td>이미지 고유 키 (16바이트 hex 문자열)</td></tr>
+                  <tr><td><span class="key-name">width</span></td><td><span class="type-badge">number</span></td><td>이미지 너비 (픽셀)</td></tr>
+                  <tr><td><span class="key-name">height</span></td><td><span class="type-badge">number</span></td><td>이미지 높이 (픽셀)</td></tr>
+                  <tr><td><span class="key-name">absoluteImgPath</span></td><td><span class="type-badge">string</span></td><td>저장된 파일의 절대 경로</td></tr>
+                  <tr><td><span class="key-name">relativeImgPath</span></td><td><span class="type-badge">string</span></td><td>저장된 파일의 상대 경로</td></tr>
+                  <tr><td><span class="key-name">filename</span></td><td><span class="type-badge">string</span></td><td>저장된 파일 이름 (타임스탬프 기반 동적 생성)</td></tr>
+                </tbody>
+              </table>
+              <div class="code-block" style="margin-top:12px;"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{
+  <span class="key">"result"</span>: <span class="num">0</span>,
+  <span class="key">"message"</span>: <span class="str">""</span>,
+  <span class="key">"deviceId"</span>: <span class="str">"BC02261014"</span>,
+  <span class="key">"imgType"</span>: <span class="num">1</span>,
+  <span class="key">"imgKey"</span>: <span class="str">"A1B2C3D4E5F6A7B8C9D0E1F2"</span>,
+  <span class="key">"width"</span>: <span class="num">2816</span>,
+  <span class="key">"height"</span>: <span class="num">3584</span>,
+  <span class="key">"absoluteImgPath"</span>: <span class="str">"C:\\InnoCare\\Images\\BC02261014_20240612_150000.raw"</span>,
+  <span class="key">"relativeImgPath"</span>: <span class="str">"Images\\BC02261014_20240612_150000.raw"</span>,
+  <span class="key">"filename"</span>: <span class="str">"BC02261014_20240612_150000.raw"</span>
+}</pre></div>
+            </div>
+            <div class="tab-panel" id="ic-img-cb">
+              <div class="callback-block">
+                <div class="callback-title">📡 X-Ray 촬영 감지</div>
+                <div><span class="http-post">POST</span> <span class="callback-url">{restApiUrl}/callback/fpd/image/prepare</span></div>
+                <div class="code-block" style="margin-top:10px;"><div class="code-header"><span class="code-lang">JSON Body</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{
+  <span class="key">"dIdx"</span>: <span class="num">0</span>,
+  <span class="key">"serial"</span>: <span class="str">"BC02261014"</span>,
+  <span class="key">"imageKey"</span>: <span class="str">"A1B2C3D4E5F6A7B8C9D0E1F2"</span>,
+  <span class="key">"userKey"</span>: <span class="str">""</span>
+}</pre></div>
+              </div>
+              <div class="callback-block" style="margin-top:12px;">
+                <div class="callback-title">📡 이미지 수신 완료</div>
+                <div><span class="http-post">POST</span> <span class="callback-url">{restApiUrl}/callback/fpd/image/complete</span></div>
+                <div class="code-block" style="margin-top:10px;"><div class="code-header"><span class="code-lang">JSON Body</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{
+  <span class="key">"dIdx"</span>: <span class="num">0</span>,
+  <span class="key">"serial"</span>: <span class="str">"BC02261014"</span>
+}</pre></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IC: GetStatus -->
+      <div class="fn-block" id="ic-getstatus">
+        <div class="fn-header" onclick="toggleBlock(this)">
+          <span class="fn-verb verb-dll">DLL</span>
+          <span class="fn-name">GetStatus</span>
+          <span class="fn-summary">FPD 장치의 현재 상태 정보 조회</span>
+          <span class="fn-chevron">▼</span>
+        </div>
+        <div class="fn-body">
+          <div class="fn-body-inner">
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab(this,'ic-stat-req')">Request</button>
+              <button class="tab-btn" onclick="switchTab(this,'ic-stat-res')">Response</button>
+            </div>
+            <div class="tab-panel active" id="ic-stat-req">
+              <table class="params-table"><thead><tr><th>Key</th><th>Type</th><th>Required</th><th>설명</th></tr></thead><tbody><tr><td><span class="key-name">deviceId</span></td><td><span class="type-badge">string</span></td><td><span class="required-badge">required</span></td><td>상태를 조회할 장치 시리얼 번호</td></tr></tbody></table>
+              <div class="code-block" style="margin-top:12px;"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"deviceId"</span>: <span class="str">"BC02261014"</span> }</pre></div>
+            </div>
+            <div class="tab-panel" id="ic-stat-res">
+              <table class="params-table">
+                <thead><tr><th>Key</th><th>Type</th><th>설명</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="key-name">result</span></td><td><span class="type-badge">number</span></td><td><span class="result-ok">0</span> = 성공</td></tr>
+                  <tr><td><span class="key-name">deviceId</span></td><td><span class="type-badge">string</span></td><td>장치 시리얼 번호</td></tr>
+                  <tr><td><span class="key-name">mode</span></td><td><span class="type-badge">number</span></td><td>동작 모드 (InxFpdMode)</td></tr>
+                  <tr><td><span class="key-name">state</span></td><td><span class="type-badge">number</span></td><td>장치 상태 (InxFpdState: Idle/Busy/Ready/Run/Error)</td></tr>
+                  <tr><td><span class="key-name">fpdInfo</span></td><td><span class="type-badge">number</span></td><td>FPD 정보 플래그 (비트 필드)</td></tr>
+                  <tr><td><span class="key-name">errorCode</span></td><td><span class="type-badge">number</span></td><td>장치 에러 코드</td></tr>
+                  <tr><td><span class="key-name">selected</span></td><td><span class="type-badge">number</span></td><td>장치 선택 여부 (<code>1</code>=선택됨, <code>0</code>=미선택)</td></tr>
+                  <tr><td><span class="key-name">hostId</span></td><td><span class="type-badge">string</span></td><td>현재 연결된 호스트 ID</td></tr>
+                </tbody>
+              </table>
+              <div class="code-block" style="margin-top:12px;"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{
+  <span class="key">"result"</span>: <span class="num">0</span>, <span class="key">"message"</span>: <span class="str">""</span>,
+  <span class="key">"deviceId"</span>: <span class="str">"BC02261014"</span>,
+  <span class="key">"mode"</span>: <span class="num">1</span>, <span class="key">"state"</span>: <span class="num">2</span>,
+  <span class="key">"fpdInfo"</span>: <span class="num">0</span>, <span class="key">"errorCode"</span>: <span class="num">0</span>,
+  <span class="key">"selected"</span>: <span class="num">1</span>, <span class="key">"hostId"</span>: <span class="str">"HOST_001"</span>
+}</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IC: Terminate -->
+      <div class="fn-block" id="ic-terminate">
+        <div class="fn-header" onclick="toggleBlock(this)">
+          <span class="fn-verb verb-dll">DLL</span>
+          <span class="fn-name">Terminate</span>
+          <span class="fn-summary">SDK 종료, 장치 연결 해제 및 리소스 정리</span>
+          <span class="fn-chevron">▼</span>
+        </div>
+        <div class="fn-body">
+          <div class="fn-body-inner">
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab(this,'ic-term-req')">Request</button>
+              <button class="tab-btn" onclick="switchTab(this,'ic-term-res')">Response</button>
+            </div>
+            <div class="tab-panel active" id="ic-term-req">
+              <table class="params-table"><thead><tr><th>Key</th><th>Type</th><th>Required</th><th>설명</th></tr></thead><tbody><tr><td><span class="key-name">deviceId</span></td><td><span class="type-badge">string</span></td><td><span class="required-badge">required</span></td><td>연결을 해제할 장치 시리얼 번호</td></tr></tbody></table>
+              <div class="code-block" style="margin-top:12px;"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"deviceId"</span>: <span class="str">"BC02261014"</span> }</pre></div>
+            </div>
+            <div class="tab-panel" id="ic-term-res">
+              <div class="code-block"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"result"</span>: <span class="num">0</span>, <span class="key">"message"</span>: <span class="str">""</span>, <span class="key">"deviceId"</span>: <span class="str">"BC02261014"</span> }</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IC: Help -->
+      <div class="fn-block" id="ic-help">
+        <div class="fn-header" onclick="toggleBlock(this)">
+          <span class="fn-verb verb-dll">DLL</span>
+          <span class="fn-name">Help</span>
+          <span class="fn-summary">Export 함수의 사용법(파라미터, 반환값) 조회</span>
+          <span class="fn-chevron">▼</span>
+        </div>
+        <div class="fn-body">
+          <div class="fn-body-inner">
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab(this,'ic-help-req')">Request</button>
+              <button class="tab-btn" onclick="switchTab(this,'ic-help-res')">Response</button>
+            </div>
+            <div class="tab-panel active" id="ic-help-req">
+              <table class="params-table"><thead><tr><th>Key</th><th>Type</th><th>Required</th><th>설명</th></tr></thead><tbody><tr><td><span class="key-name">funcName</span></td><td><span class="type-badge">string</span></td><td><span class="optional-badge">optional</span></td><td>조회할 함수 이름. 빈 문자열이면 전체 함수 목록 반환</td></tr></tbody></table>
+              <div class="code-block" style="margin-top:12px;"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"funcName"</span>: <span class="str">"Initialize"</span> }</pre></div>
+            </div>
+            <div class="tab-panel" id="ic-help-res">
+              <table class="params-table"><thead><tr><th>Key</th><th>Type</th><th>설명</th></tr></thead><tbody><tr><td><span class="key-name">helpText</span></td><td><span class="type-badge">string</span></td><td>함수 사용법 설명 텍스트</td></tr></tbody></table>
+              <div class="code-block" style="margin-top:12px;"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"result"</span>: <span class="num">0</span>, <span class="key">"message"</span>: <span class="str">""</span>, <span class="key">"helpText"</span>: <span class="str">"Initialize(...) ..."</span> }</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- LGDXDPLUGIN -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <div class="section">
+      <div class="section-title">
+        🟣 LgDxdPlugin
+        <span class="plugin-tag tag-lgdxd">LG DXD</span>
+      </div>
+      <div class="notice notice-diff"><span class="notice-icon">ℹ️</span><span>TCP/IP (기본 포트 5050)로 IP 주소에 직접 연결합니다. 단일 장치 구조로, 대부분의 함수에서 <code>deviceId</code> 파라미터가 불필요합니다.</span></div>
+
+      <!-- LG: Initialize -->
+      <div class="fn-block open" id="lg-initialize">
+        <div class="fn-header" onclick="toggleBlock(this)">
+          <span class="fn-verb verb-dll">DLL</span>
+          <span class="fn-name">Initialize</span>
+          <span class="fn-summary">LG DXD SDK 런타임 초기화</span>
+          <span class="fn-chevron">▲</span>
+        </div>
+        <div class="fn-body">
+          <div class="fn-body-inner">
+            <div class="notice notice-diff"><span class="notice-icon">🔄</span><span>InnoCarePlugin과 달리 초기화 단계에서 장치 탐색을 수행하지 않습니다. 장치 IP 주소는 <code>Connect</code> 단계에서 지정합니다.</span></div>
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab(this,'lg-init-req')">Request</button>
+              <button class="tab-btn" onclick="switchTab(this,'lg-init-res')">Response</button>
+            </div>
+            <div class="tab-panel active" id="lg-init-req">
+              <table class="params-table"><thead><tr><th>Key</th><th>Type</th><th>Required</th><th>설명</th></tr></thead><tbody><tr><td><span class="key-name">restApiUrl</span></td><td><span class="type-badge">string</span></td><td><span class="required-badge">required</span></td><td>비동기 이벤트 콜백 수신용 REST API 기본 URL</td></tr></tbody></table>
+              <div class="code-block" style="margin-top:12px;"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"restApiUrl"</span>: <span class="str">"http://localhost:8080"</span> }</pre></div>
+            </div>
+            <div class="tab-panel" id="lg-init-res">
+              <table class="params-table"><thead><tr><th>Key</th><th>Type</th><th>설명</th></tr></thead><tbody>
+                <tr><td><span class="key-name">result</span></td><td><span class="type-badge">number</span></td><td><span class="result-ok">0</span> = 성공 (LDRET_SUCCESS), 그 외 = lgdxd_def.h 에러 코드</td></tr>
+                <tr><td><span class="key-name">message</span></td><td><span class="type-badge">string</span></td><td>추가 메시지</td></tr>
+              </tbody></table>
+              <div class="code-block" style="margin-top:12px;"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"result"</span>: <span class="num">0</span>, <span class="key">"message"</span>: <span class="str">""</span> }</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LG: Connect -->
+      <div class="fn-block" id="lg-connect">
+        <div class="fn-header" onclick="toggleBlock(this)">
+          <span class="fn-verb verb-dll">DLL</span>
+          <span class="fn-name">Connect</span>
+          <span class="fn-summary">디텍터 IP 주소로 직접 연결 및 파라미터 획득</span>
+          <span class="fn-chevron">▼</span>
+        </div>
+        <div class="fn-body">
+          <div class="fn-body-inner">
+            <div class="notice notice-diff"><span class="notice-icon">🔄</span><span>InnoCarePlugin은 시리얼 번호 기반으로 연결하지만, LgDxdPlugin은 IP 주소로 직접 연결합니다.</span></div>
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab(this,'lg-conn-req')">Request</button>
+              <button class="tab-btn" onclick="switchTab(this,'lg-conn-res')">Response</button>
+            </div>
+            <div class="tab-panel active" id="lg-conn-req">
+              <table class="params-table"><thead><tr><th>Key</th><th>Type</th><th>Required</th><th>설명</th></tr></thead><tbody>
+                <tr><td><span class="key-name">addr</span></td><td><span class="type-badge">string</span></td><td><span class="required-badge">required</span></td><td>디텍터 IP 주소</td></tr>
+                <tr><td><span class="key-name">timeoutMs</span></td><td><span class="type-badge">number (ms)</span></td><td><span class="required-badge">required</span></td><td>연결 타임아웃</td></tr>
+              </tbody></table>
+              <div class="code-block" style="margin-top:12px;"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"addr"</span>: <span class="str">"192.168.1.100"</span>, <span class="key">"timeoutMs"</span>: <span class="num">5000</span> }</pre></div>
+            </div>
+            <div class="tab-panel" id="lg-conn-res">
+              <div class="code-block"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"result"</span>: <span class="num">0</span>, <span class="key">"message"</span>: <span class="str">""</span> }</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LG: Ready -->
+      <div class="fn-block" id="lg-ready">
+        <div class="fn-header" onclick="toggleBlock(this)">
+          <span class="fn-verb verb-dll">DLL</span>
+          <span class="fn-name">Ready</span>
+          <span class="fn-summary">AED 방식으로 촬영 대기 상태 진입</span>
+          <span class="fn-chevron">▼</span>
+        </div>
+        <div class="fn-body">
+          <div class="fn-body-inner">
+            <div class="notice notice-warn"><span class="notice-icon">⚠️</span><span>Ready 호출 시 이미지 버퍼가 재할당되며 이전 촬영 데이터는 유실됩니다.</span></div>
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab(this,'lg-ready-req')">Request</button>
+              <button class="tab-btn" onclick="switchTab(this,'lg-ready-res')">Response</button>
+              <button class="tab-btn" onclick="switchTab(this,'lg-ready-cb')">Callback</button>
+            </div>
+            <div class="tab-panel active" id="lg-ready-req">
+              <table class="params-table"><thead><tr><th>Key</th><th>Type</th><th>Required</th><th>설명</th></tr></thead><tbody>
+                <tr><td><span class="key-name">timeoutMs</span></td><td><span class="type-badge">number (ms)</span></td><td><span class="required-badge">required</span></td><td>NOTIFY_AED_READY 이벤트 대기 최대 시간</td></tr>
+              </tbody></table>
+              <div class="code-block" style="margin-top:12px;"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"timeoutMs"</span>: <span class="num">10000</span> }</pre></div>
+            </div>
+            <div class="tab-panel" id="lg-ready-res">
+              <div class="code-block"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"result"</span>: <span class="num">0</span>, <span class="key">"message"</span>: <span class="str">""</span> }</pre></div>
+            </div>
+            <div class="tab-panel" id="lg-ready-cb">
+              <div class="callback-block">
+                <div class="callback-title">📡 AED 준비 완료 콜백</div>
+                <div><span class="http-post">POST</span> <span class="callback-url">{restApiUrl}/callback/fpd/ready</span></div>
+                <div class="code-block" style="margin-top:10px;"><div class="code-header"><span class="code-lang">JSON Body</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"result"</span>: <span class="num">0</span> }</pre></div>
+                <div style="font-size:12px;color:#92400e;margin-top:6px;">⚡ InnoCarePlugin과 달리 <code>result</code> 필드만 포함됩니다.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LG: Cancel -->
+      <div class="fn-block" id="lg-cancel">
+        <div class="fn-header" onclick="toggleBlock(this)">
+          <span class="fn-verb verb-dll">DLL</span>
+          <span class="fn-name">Cancel</span>
+          <span class="fn-summary">AED 촬영 대기 상태 취소</span>
+          <span class="fn-chevron">▼</span>
+        </div>
+        <div class="fn-body">
+          <div class="fn-body-inner">
+            <div class="notice notice-diff"><span class="notice-icon">🔄</span><span>InnoCarePlugin은 <code>deviceId</code>가 필요하지만 LgDxdPlugin은 단일 장치 연결 구조로 파라미터가 없습니다.</span></div>
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab(this,'lg-cancel-req')">Request</button>
+              <button class="tab-btn" onclick="switchTab(this,'lg-cancel-res')">Response</button>
+            </div>
+            <div class="tab-panel active" id="lg-cancel-req">
+              <div style="color:var(--text-muted);font-size:13px;padding:8px 0;">파라미터 없음 — 빈 JSON 객체 전달</div>
+              <div class="code-block"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{}</pre></div>
+            </div>
+            <div class="tab-panel" id="lg-cancel-res">
+              <div class="code-block"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"result"</span>: <span class="num">0</span>, <span class="key">"message"</span>: <span class="str">""</span> }</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LG: GetImage -->
+      <div class="fn-block" id="lg-getimage">
+        <div class="fn-header" onclick="toggleBlock(this)">
+          <span class="fn-verb verb-dll">DLL</span>
+          <span class="fn-name">GetImage</span>
+          <span class="fn-summary">촬영된 RAW 이미지를 디스크에 저장</span>
+          <span class="fn-chevron">▼</span>
+        </div>
+        <div class="fn-body">
+          <div class="fn-body-inner">
+            <div class="notice notice-info"><span class="notice-icon">ℹ️</span><span>전제 조건: <code>Ready</code> 후 X-Ray 촬영이 완료되어 이미지가 준비된 상태여야 하고, 파일명은<code>original.raw</code>로 고정됩니다.. <BR>&nbsp&nbsp&nbsp※ 안전하게 <code>{restApiUrl}/callback/fpd/image/complete</code> 콜백 이벤트를 수신한 시점에 호출합니다.</BR></span></div>
+            <div class="notice notice-diff"><span class="notice-icon">🔄</span><span>InnoCarePlugin은 <code>imgType</code>, <code>imgKey</code>를 추가 반환하지만, LgDxdPlugin은 반환하지 않습니다.</span></div>
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab(this,'lg-img-req')">Request</button>
+              <button class="tab-btn" onclick="switchTab(this,'lg-img-res')">Response</button>
+              <button class="tab-btn" onclick="switchTab(this,'lg-img-cb')">Callbacks</button>
+            </div>
+            <div class="tab-panel active" id="lg-img-req">
+              <table class="params-table"><thead><tr><th>Key</th><th>Type</th><th>Required</th><th>설명</th></tr></thead><tbody>
+                <tr><td><span class="key-name">subPath</span></td><td><span class="type-badge">string</span></td><td><span class="required-badge">required</span></td><td>이미지 사본을 저장할 상대 경로 (예: <code>"Images"</code>)</td></tr>
+                <tr><td><span class="key-name">timeoutMs</span></td><td><span class="type-badge">number (ms)</span></td><td><span class="optional-badge">optional</span></td><td>타임아웃 (현재 미사용)</td></tr>
+              </tbody></table>
+              <div class="code-block" style="margin-top:12px;"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"subPath"</span>: <span class="str">"Images"</span>, <span class="key">"timeoutMs"</span>: <span class="num">5000</span> }</pre></div>
+            </div>
+            <div class="tab-panel" id="lg-img-res">
+              <table class="params-table"><thead><tr><th>Key</th><th>Type</th><th>설명</th></tr></thead><tbody>
+                <tr><td><span class="key-name">result</span></td><td><span class="type-badge">number</span></td><td><span class="result-ok">0</span> = 성공</td></tr>
+                <tr><td><span class="key-name">message</span></td><td><span class="type-badge">string</span></td><td>추가 메시지</td></tr>
+                <tr><td><span class="key-name">width</span></td><td><span class="type-badge">number</span></td><td>이미지 너비 (픽셀)</td></tr>
+                <tr><td><span class="key-name">height</span></td><td><span class="type-badge">number</span></td><td>이미지 높이 (픽셀)</td></tr>
+                <tr><td><span class="key-name">absoluteImgPath</span></td><td><span class="type-badge">string</span></td><td>저장된 파일의 절대 경로</td></tr>
+                <tr><td><span class="key-name">relativeImgPath</span></td><td><span class="type-badge">string</span></td><td>저장된 파일의 상대 경로</td></tr>
+                <tr><td><span class="key-name">filename</span></td><td><span class="type-badge">string</span></td><td>저장된 파일 이름 (항상 <code>"original.raw"</code>)</td></tr>
+              </tbody></table>
+              <div class="code-block" style="margin-top:12px;"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{
+  <span class="key">"result"</span>: <span class="num">0</span>, <span class="key">"message"</span>: <span class="str">""</span>,
+  <span class="key">"width"</span>: <span class="num">2816</span>, <span class="key">"height"</span>: <span class="num">3584</span>,
+  <span class="key">"absoluteImgPath"</span>: <span class="str">"C:\\LgDxdPlugin\\raw\\original.raw"</span>,
+  <span class="key">"relativeImgPath"</span>: <span class="str">"Images\\original.raw"</span>,
+  <span class="key">"filename"</span>: <span class="str">"original.raw"</span>
+}</pre></div>
+            </div>
+            <div class="tab-panel" id="lg-img-cb">
+              <div class="callback-block">
+                <div class="callback-title">📡 X-Ray 촬영 감지</div>
+                <div><span class="http-post">POST</span> <span class="callback-url">{restApiUrl}/callback/fpd/image/prepare</span></div>
+                <div class="code-block" style="margin-top:10px;"><div class="code-header"><span class="code-lang">JSON Body</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{} <span class="comment">// 빈 객체</span></pre></div>
+              </div>
+              <div class="callback-block" style="margin-top:12px;">
+                <div class="callback-title">📡 이미지 수신 완료</div>
+                <div><span class="http-post">POST</span> <span class="callback-url">{restApiUrl}/callback/fpd/image/complete</span></div>
+                <div class="code-block" style="margin-top:10px;"><div class="code-header"><span class="code-lang">JSON Body</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{} <span class="comment">// 빈 객체</span></pre></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LG: GetStatus -->
+      <div class="fn-block" id="lg-getstatus">
+        <div class="fn-header" onclick="toggleBlock(this)">
+          <span class="fn-verb verb-dll">DLL</span>
+          <span class="fn-name">GetStatus</span>
+          <span class="fn-summary">디텍터의 현재 하드웨어 모니터링 상태 조회</span>
+          <span class="fn-chevron">▼</span>
+        </div>
+        <div class="fn-body">
+          <div class="fn-body-inner">
+            <div class="notice notice-diff"><span class="notice-icon">🔄</span><span>InnoCarePlugin은 FPD 상태 플래그를 반환하지만, LgDxdPlugin은 <code>LGDXD_MONITORING</code> 구조체 기반의 상세 하드웨어 모니터링 데이터를 반환합니다.</span></div>
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab(this,'lg-stat-req')">Request</button>
+              <button class="tab-btn" onclick="switchTab(this,'lg-stat-res')">Response</button>
+            </div>
+            <div class="tab-panel active" id="lg-stat-req">
+              <div style="color:var(--text-muted);font-size:13px;padding:8px 0;">파라미터 없음 — 빈 JSON 객체 전달</div>
+              <div class="code-block"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{}</pre></div>
+            </div>
+            <div class="tab-panel" id="lg-stat-res">
+              <div style="font-weight:600;font-size:13px;margin-bottom:8px;color:var(--text-muted);">status 객체 필드 (LGDXD_MONITORING)</div>
+              <table class="params-table">
+                <thead><tr><th>status 필드</th><th>Type</th><th>설명</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="key-name">darkShotCount</span></td><td><span class="type-badge">number</span></td><td>전체 다크 이미지 획득 횟수</td></tr>
+                  <tr><td><span class="key-name">brightShotCount</span></td><td><span class="type-badge">number</span></td><td>전체 밝기 이미지 획득 횟수</td></tr>
+                  <tr><td><span class="key-name">tiltStatus</span></td><td><span class="type-badge">number</span></td><td>장치 기립 상태 (<code>0</code>=바닥, <code>1</code>=기립)</td></tr>
+                  <tr><td><span class="key-name">detectorAngle</span></td><td><span class="type-badge">number</span></td><td>기립 각도 (<code>0</code>=0°, <code>1</code>=90°, <code>2</code>=180°, <code>3</code>=270°)</td></tr>
+                  <tr><td><span class="key-name">gSensorStatus</span></td><td><span class="type-badge">number</span></td><td>G-센서 활성 여부 (<code>0</code>=비활성, <code>1</code>=활성)</td></tr>
+                  <tr><td><span class="key-name">controlBoxConnection</span></td><td><span class="type-badge">number</span></td><td>제어 박스 연결 상태</td></tr>
+                  <tr><td><span class="key-name">ethernetStatus</span></td><td><span class="type-badge">number</span></td><td>이더넷 연결 (<code>0</code>=미연결, <code>1</code>=연결)</td></tr>
+                  <tr><td><span class="key-name">wifiStatus</span></td><td><span class="type-badge">number</span></td><td>WiFi 연결 (<code>0</code>=미연결, <code>1</code>=연결)</td></tr>
+                  <tr><td><span class="key-name">wifiSignalLevel</span></td><td><span class="type-badge">number</span></td><td>WiFi 신호 강도 (<code>1</code>=약 ~ <code>5</code>=강)</td></tr>
+                  <tr><td><span class="key-name">batteryPower</span></td><td><span class="type-badge">number</span></td><td>배터리 잔량 (<code>0</code>=AC 전원, <code>1~99</code>=배터리 %)</td></tr>
+                  <tr><td><span class="key-name">fpgaStatus</span></td><td><span class="type-badge">number</span></td><td>FPGA 상태 (<code>0</code>=비활성, <code>1</code>=활성)</td></tr>
+                  <tr><td><span class="key-name">prepareTriggerStatus</span></td><td><span class="type-badge">number</span></td><td>준비 트리거 상태</td></tr>
+                  <tr><td><span class="key-name">exposureTriggerStatus</span></td><td><span class="type-badge">number</span></td><td>노출 트리거 상태</td></tr>
+                  <tr><td><span class="key-name">autoTriggerStatus</span></td><td><span class="type-badge">number</span></td><td>AED 자동 트리거 상태</td></tr>
+                  <tr><td><span class="key-name">dwHV_Position</span></td><td><span class="type-badge">number</span></td><td>HV 위치</td></tr>
+                  <tr><td><span class="key-name">dwNoImpacts</span></td><td><span class="type-badge">number</span></td><td>충격 감지 횟수</td></tr>
+                  <tr><td><span class="key-name">dwTemperature</span></td><td><span class="type-badge">number</span></td><td>온도</td></tr>
+                  <tr><td><span class="key-name">dwACPwrConnStatus</span></td><td><span class="type-badge">number</span></td><td>AC 전원 연결 상태</td></tr>
+                </tbody>
+              </table>
+              <div class="code-block" style="margin-top:12px;"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{
+  <span class="key">"result"</span>: <span class="num">0</span>, <span class="key">"message"</span>: <span class="str">""</span>,
+  <span class="key">"status"</span>: {
+    <span class="key">"darkShotCount"</span>: <span class="num">10</span>, <span class="key">"brightShotCount"</span>: <span class="num">5</span>,
+    <span class="key">"tiltStatus"</span>: <span class="num">1</span>, <span class="key">"detectorAngle"</span>: <span class="num">0</span>,
+    <span class="key">"gSensorStatus"</span>: <span class="num">1</span>, <span class="key">"controlBoxConnection"</span>: <span class="num">1</span>,
+    <span class="key">"ethernetStatus"</span>: <span class="num">1</span>, <span class="key">"wifiStatus"</span>: <span class="num">0</span>,
+    <span class="key">"wifiSignalLevel"</span>: <span class="num">0</span>, <span class="key">"batteryPower"</span>: <span class="num">85</span>,
+    <span class="key">"fpgaStatus"</span>: <span class="num">1</span>,
+    <span class="key">"prepareTriggerStatus"</span>: <span class="num">0</span>, <span class="key">"exposureTriggerStatus"</span>: <span class="num">0</span>,
+    <span class="key">"autoTriggerStatus"</span>: <span class="num">1</span>,
+    <span class="key">"dwHV_Position"</span>: <span class="num">0</span>, <span class="key">"dwNoImpacts"</span>: <span class="num">0</span>,
+    <span class="key">"dwTemperature"</span>: <span class="num">36</span>, <span class="key">"dwACPwrConnStatus"</span>: <span class="num">0</span>
+  }
+}</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LG: Terminate -->
+      <div class="fn-block" id="lg-terminate">
+        <div class="fn-header" onclick="toggleBlock(this)">
+          <span class="fn-verb verb-dll">DLL</span>
+          <span class="fn-name">Terminate</span>
+          <span class="fn-summary">SDK 종료 및 모든 리소스 해제</span>
+          <span class="fn-chevron">▼</span>
+        </div>
+        <div class="fn-body">
+          <div class="fn-body-inner">
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab(this,'lg-term-req')">Request</button>
+              <button class="tab-btn" onclick="switchTab(this,'lg-term-res')">Response</button>
+            </div>
+            <div class="tab-panel active" id="lg-term-req">
+              <div style="color:var(--text-muted);font-size:13px;padding:8px 0;">파라미터 없음 — 빈 JSON 객체 전달</div>
+              <div class="code-block"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{}</pre></div>
+            </div>
+            <div class="tab-panel" id="lg-term-res">
+              <div class="code-block"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"result"</span>: <span class="num">0</span>, <span class="key">"message"</span>: <span class="str">""</span> }</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LG: Help -->
+      <div class="fn-block" id="lg-help">
+        <div class="fn-header" onclick="toggleBlock(this)">
+          <span class="fn-verb verb-dll">DLL</span>
+          <span class="fn-name">Help</span>
+          <span class="fn-summary">Export 함수의 사용법 조회</span>
+          <span class="fn-chevron">▼</span>
+        </div>
+        <div class="fn-body">
+          <div class="fn-body-inner">
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab(this,'lg-help-req')">Request</button>
+              <button class="tab-btn" onclick="switchTab(this,'lg-help-res')">Response</button>
+            </div>
+            <div class="tab-panel active" id="lg-help-req">
+              <table class="params-table"><thead><tr><th>Key</th><th>Type</th><th>Required</th><th>설명</th></tr></thead><tbody><tr><td><span class="key-name">funcName</span></td><td><span class="type-badge">string</span></td><td><span class="optional-badge">optional</span></td><td>조회할 함수 이름. 빈 문자열이면 전체 목록 반환</td></tr></tbody></table>
+              <div class="code-block" style="margin-top:12px;"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"funcName"</span>: <span class="str">"Initialize"</span> }</pre></div>
+            </div>
+            <div class="tab-panel" id="lg-help-res">
+              <div class="code-block"><div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{ <span class="key">"result"</span>: <span class="num">0</span>, <span class="key">"message"</span>: <span class="str">""</span>, <span class="key">"helpText"</span>: <span class="str">"Initialize(...) ..."</span> }</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- COMPARISON -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <div class="section" id="comparison">
+      <div class="section-title">⚖️ 플러그인 간 주요 차이점</div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:220px;">항목</th>
+              <th style="width:50%;">🔵 InnoCarePlugin</th>
+              <th>🟣 LgDxdPlugin</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>장치 탐색</td><td>Initialize에서 UDP 브로드캐스트 탐색</td><td>없음 (IP 직접 지정)</td></tr>
+            <tr><td>장치 식별</td><td>시리얼 번호 (<code>deviceId</code>)</td><td>IP 주소 (<code>addr</code>)</td></tr>
+            <tr><td>다중 장치</td><td>최대 32개 동시 관리</td><td>단일 장치</td></tr>
+            <tr><td>Ready 파라미터</td><td><code>xrayWinMs</code>, <code>offsetWinMs</code>, <code>sleepTimeMs</code></td><td><code>timeoutMs</code>만 필요</td></tr>
+            <tr><td>GetImage 추가 반환</td><td><code>imgType</code>, <code>imgKey</code> 포함</td><td>없음</td></tr>
+            <tr><td>GetImage 파일명</td><td>타임스탬프 기반 동적 생성</td><td><code>original.raw</code> 고정</td></tr>
+            <tr><td>GetStatus 응답</td><td>FPD 상태 플래그 (mode, state 등)</td><td>LGDXD_MONITORING 구조체 상세 데이터</td></tr>
+            <tr><td>Cancel / Terminate 파라미터</td><td><code>deviceId</code> 필요</td><td>파라미터 없음</td></tr>
+            <tr><td>콜백 /ready 본문</td><td>장치 정보, 이미지 키, 파라미터 포함</td><td><code>result</code>만 포함</td></tr>
+            <tr><td>콜백 /image/* 본문</td><td>장치 정보, 이미지 키 포함</td><td>빈 객체 <code>{}</code></td></tr>
+            <tr><td>에러 코드 기준</td><td>InxResult (InnoCare SDK)</td><td>lgdxd_def.h 응답 코드</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ERROR CODES -->
+    <div class="section" id="errorcodes">
+      <div class="section-title">🔴 에러 코드 참조</div>
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-card-title">🔵 InnoCarePlugin</div>
+          <div style="font-size:13px;margin-top:8px;color:var(--text-muted);">헤더 파일</div>
+          <div class="code-block" style="margin-top:6px;"><div class="code-header"><span class="code-lang">경로</span></div><pre style="font-size:12px;">InnoCareSDK/innocare_fpd_api.h</pre></div>
+          <div style="font-size:13px;margin-top:10px;">에러 코드는 <code>InxResult</code> 열거형을 참조하세요. <code>result</code> 값이 음수이면 에러입니다.</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">🟣 LgDxdPlugin</div>
+          <div style="font-size:13px;margin-top:8px;color:var(--text-muted);">헤더 파일</div>
+          <div class="code-block" style="margin-top:6px;"><div class="code-header"><span class="code-lang">경로</span></div><pre style="font-size:12px;">lib/include/lgdxd_def.h</pre></div>
+          <div style="font-size:13px;margin-top:10px;">
+            주요 코드:<br>
+            <code>LDRET_SUCCESS = 0x0000</code><br>
+            <code>LDRET_FAIL = 0x0001</code><br>
+            <code>LDRET_NETWORK_TIMEOUT = 0x0020</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<button class="top-btn" id="topBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+  // Toggle fn-block
+  function toggleBlock(header) {
+    const block = header.closest('.fn-block');
+    block.classList.toggle('open');
+    const ch = header.querySelector('.fn-chevron');
+    ch.textContent = block.classList.contains('open') ? '▲' : '▼';
+  }
+
+  // Tab switching
+  function switchTab(btn, panelId) {
+    const container = btn.closest('.fn-body-inner') || btn.closest('.section');
+    const tabGroup = btn.closest('.tabs');
+    tabGroup.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    // find sibling panels
+    const panels = (btn.closest('.fn-body-inner') || btn.closest('.section')).querySelectorAll('.tab-panel');
+    panels.forEach(p => p.classList.remove('active'));
+    const target = document.getElementById(panelId);
+    if (target) target.classList.add('active');
+  }
+
+  // Copy code
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy', 1500);
+    });
+  }
+
+  // Scroll-to-top
+  window.addEventListener('scroll', () => {
+    document.getElementById('topBtn').classList.toggle('visible', window.scrollY > 400);
+  });
+
+  // Sidebar active highlighting
+  const sections = document.querySelectorAll('[id]');
+  const sidebarLinks = document.querySelectorAll('.sidebar a');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        sidebarLinks.forEach(a => {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-60px 0px -70% 0px' });
+  sections.forEach(s => observer.observe(s));
+
+  // Search filter
+  document.getElementById('searchInput').addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    sidebarLinks.forEach(a => {
+      const text = a.textContent.toLowerCase();
+      a.style.display = (!q || text.includes(q)) ? '' : 'none';
+    });
+  });
+</script>
+</body>
+</html>

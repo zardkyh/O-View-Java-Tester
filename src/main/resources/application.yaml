@@ -1,0 +1,12 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: demo
+
+fpd:
+  dll:
+    dir: dll
+    innocare-name: InnoCarePlugin
+    lgdxd-name: LgDxdPlugin
