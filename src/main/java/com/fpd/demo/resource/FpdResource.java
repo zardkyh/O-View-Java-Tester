@@ -1,5 +1,6 @@
 package com.fpd.demo.resource;
 
+import com.fpd.demo.constant.FpdWorkStatus;
 import com.fpd.demo.model.base.CommonResult;
 import com.fpd.demo.model.base.SingleResult;
 import com.fpd.demo.model.req.*;
@@ -22,15 +23,21 @@ public class FpdResource {
     }
 
     /** X-Ray 촬영 가능 여부 조회 (Ready 콜백 수신 시 true, 그 외 false) */
-    @GetMapping("/ready/shot")
+    @GetMapping("/status/shoot/ready")
     public SingleResult<FpdXrayReadyRespDto> getXrayReady() {
         return fpdService.getXrayReadyStatus();
     }
 
     /** 이미지 다운로드 가능 여부 조회 (ImageComplete 콜백 수신 시 true, 그 외 false) */
-    @GetMapping("/ready/image")
+    @GetMapping("/status/image/ready")
     public SingleResult<FpdImageReadyRespDto> getImageReady() {
         return fpdService.getImageReadyStatus();
+    }
+
+    /** 장치 작업 상태 (일반/촬영중/이미지 준비) */
+    @GetMapping("/status/query")
+    public SingleResult<FpdWorkStatus> getWorkStatus() {
+        return fpdService.getFpdWorkStatus();
     }
 
     /** 활성 장비 전환 (INNOCARE ↔ LGDXD) */

@@ -1,0 +1,86 @@
+[2026/04/30 10:43:58:208][ret]           InxInitializeRuntime version(1.3.3.0) = 0
+[2026/04/30 10:43:58:514][ret]           InxDiscoverFpd = 0
+[2026/04/30 10:44:01:515][event]         InxEventIdDiscover = 0
+[2026/04/30 10:44:27:153][ret]           InxConnectFpd by wire, serial = BC02261014, DeviceID = 1
+[2026/04/30 10:44:27:160][event]         DeviceID = 1, InxEventIdConnect = 0
+[2026/04/30 10:44:27:171][debug]         content = DeviceID [1] FW v2.1
+[2026/04/30 10:44:43:174][ret]           DeviceID = 1, InxSysClearImageData = 87
+[2026/04/30 10:44:43:175][ret]           DeviceID = 1, InxOpCancelOperation = 88
+[2026/04/30 10:44:43:175][ret]           DeviceID = 1, InxOpExitOperationMode = -8
+[2026/04/30 10:44:43:175][event]         DeviceID = 1, InxEventIdClearSImageData = 0
+[2026/04/30 10:44:43:175][event]         DeviceID = 1, InxEventIdCancelOperMode = -14
+[2026/04/30 10:44:44:176][ret]           DeviceID = 1, InxOpEnterOperationMode = 94
+[2026/04/30 10:44:44:177][event]         DeviceID = 1, InxEventIdEnterExpOper = 0
+[2026/04/30 10:44:45:186][ret]           DeviceID = 1, InxOpAedOneShot = 101
+[2026/04/30 10:44:45:186][exposureInfo]  DeviceID = 1, controlMode = 4, xrayWinMs = 500, offsetWinMs = 500, userKey = 00000000000000000000000000000000
+[2026/04/30 10:44:45:187][notify]        DeviceID = 1, InxNotifyStatusChange
+[2026/04/30 10:44:45:187][statusNotify]  DeviceID = 1, mode = OperAedOneShot, state = Run
+[2026/04/30 10:44:45:187][event]         DeviceID = 1, InxEventIdStartExpAedOneShot = 0
+[2026/04/30 10:44:45:984][notify]        DeviceID = 1, InxNotifyAEDReadyExposure
+[2026/04/30 10:45:06:048][ret]           DeviceID = 1, InxSysClearImageData = 206
+[2026/04/30 10:45:06:048][ret]           DeviceID = 1, InxOpCancelOperation = 207
+[2026/04/30 10:45:06:048][ret]           DeviceID = 1, InxOpExitOperationMode = -8
+[2026/04/30 10:45:06:049][event]         DeviceID = 1, InxEventIdClearSImageData = -8
+[2026/04/30 10:45:06:051][notify]        DeviceID = 1, InxNotifyStatusChange
+[2026/04/30 10:45:06:051][statusNotify]  DeviceID = 1, mode = OperIdle, state = Idle
+[2026/04/30 10:45:06:051][notify]        DeviceID = 1, InxNotifyStatusChange
+[2026/04/30 10:45:06:051][statusNotify]  DeviceID = 1, mode = OperReset, state = Run
+[2026/04/30 10:45:06:051][event]         DeviceID = 1, InxEventIdCancelOperMode = 0
+[2026/04/30 10:45:06:299][notify]        DeviceID = 1, InxNotifyStatusChange
+[2026/04/30 10:45:06:299][statusNotify]  DeviceID = 1, mode = OperIdle, state = Idle
+[2026/04/30 10:45:07:050][ret]           DeviceID = 1, InxOpEnterOperationMode = 213
+[2026/04/30 10:45:07:051][event]         DeviceID = 1, InxEventIdEnterExpOper = 0
+[2026/04/30 10:45:08:051][ret]           DeviceID = 1, InxOpAedOneShot = 220
+[2026/04/30 10:45:08:051][exposureInfo]  DeviceID = 1, controlMode = 4, xrayWinMs = 500, offsetWinMs = 500, userKey = 00000000000000000000000000000000
+[2026/04/30 10:45:08:052][notify]        DeviceID = 1, InxNotifyStatusChange
+[2026/04/30 10:45:08:052][statusNotify]  DeviceID = 1, mode = OperAedOneShot, state = Run
+[2026/04/30 10:45:08:052][event]         DeviceID = 1, InxEventIdStartExpAedOneShot = 0
+[2026/04/30 10:45:08:844][notify]        DeviceID = 1, InxNotifyAEDReadyExposure
+[2026/04/30 10:45:20:054][notify]        DeviceID = 1, InxNotifyAEDReadyCancel
+[2026/04/30 10:45:20:713][notify]        DeviceID = 1, InxNotifyImgExposure
+[2026/04/30 10:45:20:713][notify]        DeviceID = 1, InxNotifyAEDRawImgReady
+[2026/04/30 10:45:20:713][notify]        DeviceID = 1, InxNotifyImgReady
+[2026/04/30 10:45:20:713][exposureNotify]DeviceID = 1, imageKey = 0185A4AA5E842A000361, userKey = 00000000000000000000000000000000
+[2026/04/30 10:45:21:223][notify]        DeviceID = 1, InxNotifyStatusChange
+[2026/04/30 10:45:21:223][statusNotify]  DeviceID = 1, mode = OperIdle, state = Idle
+[2026/04/30 10:45:39:265][ret]           DeviceID = 1, InxOpGetFpdImageToFile = 1
+[2026/04/30 10:45:39:911][event]         DeviceID = 1, InxEventIdTransferImage = 0
+[2026/04/30 10:45:39:911][imageInfo]     DeviceID = 1, imageType = 1, imageSize = 15260200
+[2026/04/30 10:45:53:824][ret]           DeviceID = 1, InxSysClearImageData = 450
+[2026/04/30 10:45:53:824][ret]           DeviceID = 1, InxOpCancelOperation = 451
+[2026/04/30 10:45:53:824][ret]           DeviceID = 1, InxOpExitOperationMode = -8
+[2026/04/30 10:45:53:825][event]         DeviceID = 1, InxEventIdClearSImageData = 0
+[2026/04/30 10:45:53:825][event]         DeviceID = 1, InxEventIdCancelOperMode = 0
+[2026/04/30 10:45:54:825][ret]           DeviceID = 1, InxOpEnterOperationMode = 457
+[2026/04/30 10:45:54:826][event]         DeviceID = 1, InxEventIdEnterExpOper = 0
+[2026/04/30 10:45:55:826][ret]           DeviceID = 1, InxOpAedOneShot = 464
+[2026/04/30 10:45:55:826][exposureInfo]  DeviceID = 1, controlMode = 4, xrayWinMs = 500, offsetWinMs = 500, userKey = 00000000000000000000000000000000
+[2026/04/30 10:45:55:827][notify]        DeviceID = 1, InxNotifyStatusChange
+[2026/04/30 10:45:55:827][statusNotify]  DeviceID = 1, mode = OperAedOneShot, state = Run
+[2026/04/30 10:45:55:827][event]         DeviceID = 1, InxEventIdStartExpAedOneShot = 0
+[2026/04/30 10:45:56:617][notify]        DeviceID = 1, InxNotifyAEDReadyExposure
+[2026/04/30 11:57:24:647][ret]           InxInitializeRuntime version(1.3.3.0) = 0
+[2026/04/30 11:57:24:951][ret]           InxDiscoverFpd = 0
+[2026/04/30 11:57:27:951][event]         InxEventIdDiscover = 0
+[2026/04/30 11:57:31:890][ret]           InxConnectFpd by wire, serial = BC02261014, DeviceID = 1
+[2026/04/30 11:57:31:897][event]         DeviceID = 1, InxEventIdConnect = 0
+[2026/04/30 11:57:31:908][debug]         content = DeviceID [1] FW v2.1
+[2026/04/30 11:58:02:020][ret]           DeviceID = 1, InxSysClearImageData = 157
+[2026/04/30 11:58:02:020][ret]           DeviceID = 1, InxOpCancelOperation = 158
+[2026/04/30 11:58:02:020][ret]           DeviceID = 1, InxOpExitOperationMode = -8
+[2026/04/30 11:58:02:021][event]         DeviceID = 1, InxEventIdClearSImageData = -8
+[2026/04/30 11:58:02:021][event]         DeviceID = 1, InxEventIdCancelOperMode = -14
+[2026/04/30 11:58:03:022][ret]           DeviceID = 1, InxOpEnterOperationMode = 164
+[2026/04/30 11:58:03:023][event]         DeviceID = 1, InxEventIdEnterExpOper = 0
+[2026/04/30 11:58:04:022][ret]           DeviceID = 1, InxOpAedOneShot = -8
+[2026/04/30 11:58:04:022][exposureInfo]  DeviceID = 1, controlMode = 4, xrayWinMs = 500, offsetWinMs = 500, userKey = 00000000000000000000000000000000
+[2026/04/30 11:58:14:739][notify]        DeviceID = 1, InxNotifyAEDReadyCancel
+[2026/04/30 11:58:15:397][notify]        DeviceID = 1, InxNotifyImgExposure
+[2026/04/30 11:58:15:397][notify]        DeviceID = 1, InxNotifyAEDRawImgReady
+[2026/04/30 11:58:15:398][notify]        DeviceID = 1, InxNotifyImgReady
+[2026/04/30 11:58:15:398][exposureNotify]DeviceID = 1, imageKey = 0185A4AA5E842A000362, userKey = 00000000000000000000000000000000
+[2026/04/30 11:58:15:916][notify]        DeviceID = 1, InxNotifyStatusChange
+[2026/04/30 11:58:15:916][statusNotify]  DeviceID = 1, mode = OperIdle, state = Idle
+[2026/04/30 11:58:25:447][ret]           DeviceID = 1, InxOpGetFpdImageToFile = 1
+[2026/04/30 11:58:26:116][event]         DeviceID = 1, InxEventIdTransferImage = 0
+[2026/04/30 11:58:26:116][imageInfo]     DeviceID = 1, imageType = 1, imageSize = 15260200

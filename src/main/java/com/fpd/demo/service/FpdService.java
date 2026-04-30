@@ -1,5 +1,6 @@
 package com.fpd.demo.service;
 
+import com.fpd.demo.constant.FpdWorkStatus;
 import com.fpd.demo.model.req.*;
 import com.fpd.demo.model.res.*;
 import tools.jackson.databind.ObjectMapper;
@@ -76,9 +77,14 @@ public class FpdService {
         return responseService.getSingleResult(new FpdImageReadyRespDto(callbackService.isImageReady()));
     }
 
+    public SingleResult<FpdWorkStatus> getFpdWorkStatus() {
+        return responseService.getSingleResult(callbackService.getFpdWorkStatus());
+    }
+
     // ── DLL Export 함수 호출 ─────────────────────────────────────────────────
 
     public SingleResult<FpdInitializeRespDto> initialize(FpdInitializeReqDto req) {
+        callbackService.setFpdWorkStatus(FpdWorkStatus.NORMAL);
         callbackService.resetXrayReady();
         callbackService.resetImageReady();
         FpdPluginType current = activeType.get();
@@ -90,6 +96,7 @@ public class FpdService {
     }
 
     public SingleResult<FpdConnectRespDto> connect(FpdConnectReqDto req) {
+        callbackService.setFpdWorkStatus(FpdWorkStatus.NORMAL);
         callbackService.resetXrayReady();
         callbackService.resetImageReady();
         return call(plugin -> plugin.Connect(toJson(req)), FpdConnectRespDto.class);
@@ -97,6 +104,7 @@ public class FpdService {
 
     public SingleResult<FpdReadyRespDto> ready(FpdReadyReqDto req) {
         // 촬영 대기를하면 장치에서 상태 및 이미지 버퍼를 초기화 하므로 모든 플래그를 초기화 한다.
+        callbackService.setFpdWorkStatus(FpdWorkStatus.SHOOT_READY);
         callbackService.resetXrayReady();
         callbackService.resetImageReady();
         return call(plugin -> plugin.Ready(toJson(req)), FpdReadyRespDto.class);
@@ -104,6 +112,7 @@ public class FpdService {
 
     public SingleResult<FpdCancelRespDto> cancel(FpdCancelReqDto req) {
         // 취소하면 장치에서 촬영대기 및 이미지 버퍼를 초기화 하므로 모든 플래그를 초기화 한다.
+        callbackService.setFpdWorkStatus(FpdWorkStatus.NORMAL);
         callbackService.resetXrayReady();
         callbackService.resetImageReady();
         SingleResult<FpdCancelRespDto> result = call(plugin -> plugin.Cancel(toJson(req)), FpdCancelRespDto.class);
@@ -120,6 +129,7 @@ public class FpdService {
     }
 
     public SingleResult<FpdTerminateRespDto> terminate(FpdTerminateReqDto req) {
+        callbackService.setFpdWorkStatus(FpdWorkStatus.NORMAL);
         callbackService.resetXrayReady();
         callbackService.resetImageReady();
         FpdPluginType current = activeType.get();
